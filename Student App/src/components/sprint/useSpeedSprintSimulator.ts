@@ -1,0 +1,259 @@
+/**
+ * useSpeedSprintSimulator.ts
+ * Custom hook managing the time pacing stopwatch, question evaluation,
+ * sprint logs, stats calculation, and 7-day booster completion states.
+ */
+import { useState, useMemo, useEffect } from "react";
+import { ExamSpeedSprintSimulatorProps, SprintLogEntry, SprintStats } from "./sprintTypes";
+import { EXAM_PACING_DATA, SEVEN_DAY_BOOSTER_PLAN } from "./sprintData";
+import { QuizAnswerHistoryItem } from "../quiz/quizTypes";
+import {
+  buildSprintHistoryItem,
+  persistCompletedSprintAttempt,
+} from "./sprintAnalyticsHelper";
+
+export function useSpeedSprintSimulator({
+  mediumOfLearning,
+  isEnglish,
+  quizAttempts = [],
+  studentGrade
+}: Pick<ExamSpeedSprintSimulatorProps, "mediumOfLearning" | "isEnglish" | "quizAttempts" | "studentGrade">) {
+  const isEng = isEnglish ?? (mediumOfLearning === "English");
+
+  // View mode: Live Sprint Arena vs 7-Day Score Booster
+  const [activeViewMode, setActiveViewMode] = useState<"sprint_arena" | "seven_day_booster">("sprint_arena");
+
+  // 7-Day Booster Active Day and Tracked Completed Days
+  const [activeBoosterDayNumber, setActiveBoosterDayNumber] = useState<number>(1);
+  const [completedBoosterDays, setCompletedBoosterDays] = useState<number[]>([1]);
+
+  // Active selected module for Live Sprint
+  const [selectedModuleId, setSelectedModuleId] = useState<string>("pacing-jee-neet-phy");
+
+  // Interactive Simulator State
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
+  const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(null);
+  const [isAnswerSubmitted, setIsAnswerSubmitted] = useState<boolean>(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
+  const [isTimerRunning, setIsTimerRunning] = useState<boolean>(false);
+
+  // Score & Pacing Log
+  const [sprintLogs, setSprintLogs] = useState<SprintLogEntry[]>([]);
+  const [moduleHistory, setModuleHistory] = useState<QuizAnswerHistoryItem[]>([]);
+
+  // Active Profile
+  const activeProfile = useMemo(() => {
+    return EXAM_PACING_DATA.find((p) => p.id === selectedModuleId) || EXAM_PACING_DATA[0];
+  }, [selectedModuleId]);
+
+  // Current Active Question
+  const activeQuestion = useMemo(() => {
+    return activeProfile.questions[currentQuestionIndex] || activeProfile.questions[0];
+  }, [activeProfile, currentQuestionIndex]);
+
+  // Active 7-Day Booster Day Object
+  const activeBoosterDay = useMemo(() => {
+    return SEVEN_DAY_BOOSTER_PLAN.find((d) => d.dayNumber === activeBoosterDayNumber) || SEVEN_DAY_BOOSTER_PLAN[0];
+  }, [activeBoosterDayNumber]);
+
+  // Live Timer Effect
+  useEffect(() => {
+    let interval: NodeJS.Timeout | null = null;
+    if (isTimerRunning && !isAnswerSubmitted) {
+      interval = setInterval(() => {
+        setElapsedSeconds((prev) => prev + 1);
+      }, 1000);
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isTimerRunning, isAnswerSubmitted]);
+
+  // Reset question state on module switch
+  const handleSelectModule = (id: string) => {
+    setSelectedModuleId(id);
+    setCurrentQuestionIndex(0);
+    setSelectedOptionIndex(null);
+    setIsAnswerSubmitted(false);
+    setElapsedSeconds(0);
+    setIsTimerRunning(true);
+    setModuleHistory([]);
+  };
+
+  // Submit Answer & Calculate Speed Rating
+  const handleSubmitAnswer = () => {
+    if (selectedOptionIndex === null) return;
+    setIsAnswerSubmitted(true);
+    setIsTimerRunning(false);
+
+    const isCorrect = selectedOptionIndex === activeQuestion.correctIndex;
+    const ratio = elapsedSeconds / activeQuestion.idealSeconds;
+    let paceStatus: "lightning" | "optimal" | "overtime" = "optimal";
+    if (ratio < 0.75) {
+      paceStatus = "lightning";
+    } else if (ratio > 1.25) {
+      paceStatus = "overtime";
+    }
+
+    setSprintLogs((prev) => [
+      ...prev,
+      {
+        questionId: activeQuestion.id,
+        secondsTaken: elapsedSeconds,
+        idealSeconds: activeQuestion.idealSeconds,
+        isCorrect,
+        paceStatus
+      }
+    ]);
+
+    const historyItem = buildSprintHistoryItem({
+      question: activeQuestion,
+      questionIndex: currentQuestionIndex,
+      profile: activeProfile,
+      selectedOptionIndex,
+      elapsedSeconds,
+    });
+    const updatedHistory = [...moduleHistory, historyItem];
+    setModuleHistory(updatedHistory);
+
+    const isFinalQuestion = currentQuestionIndex >= activeProfile.questions.length - 1;
+    if (isFinalQuestion) {
+      persistCompletedSprintAttempt({
+        profile: activeProfile,
+        history: updatedHistory,
+        studentGrade,
+      }).catch((err) => console.warn("[Sprint] Failed to persist sprint attempt:", err));
+      setModuleHistory([]);
+    }
+  };
+
+  // Next Question
+  const handleNextQuestion = () => {
+    if (currentQuestionIndex < activeProfile.questions.length - 1) {
+      setCurrentQuestionIndex((prev) => prev + 1);
+      setSelectedOptionIndex(null);
+      setIsAnswerSubmitted(false);
+      setElapsedSeconds(0);
+      setIsTimerRunning(true);
+    }
+  };
+
+  // Toggle Day Completion in 7-Day Booster
+  const toggleBoosterDayComplete = (dayNum: number) => {
+    setCompletedBoosterDays((prev) =>
+      prev.includes(dayNum) ? prev.filter((d) => d !== dayNum) : [...prev, dayNum]
+    );
+  };
+
+  // Aggregated Performance Statistics
+  const sprintStats: SprintStats = useMemo(() => {
+    if (sprintLogs.length > 0) {
+      const totalAnswered = sprintLogs.length;
+      const correctCount = sprintLogs.filter((l) => l.isCorrect).length;
+      const accuracy = Math.round((correctCount / totalAnswered) * 100);
+      const totalTime = sprintLogs.reduce((acc, l) => acc + l.secondsTaken, 0);
+      const avgSeconds = Math.round(totalTime / totalAnswered);
+      const idealTotal = sprintLogs.reduce((acc, l) => acc + l.idealSeconds, 0);
+      const timeSavedSeconds = idealTotal - totalTime;
+      const lightningCount = sprintLogs.filter((l) => l.paceStatus === "lightning").length;
+      const overtimeCount = sprintLogs.filter((l) => l.paceStatus === "overtime").length;
+
+      return {
+        totalAnswered,
+        accuracy,
+        avgSeconds,
+        timeSavedSeconds,
+        lightningCount,
+        overtimeCount,
+        isRealTelemetry: true,
+        totalAttempts: sprintLogs.length,
+      };
+    }
+
+    // Baseline from real quizAttempts if no active sprint sessions in current session
+    let totalQuestions = 0;
+    let correctQuestions = 0;
+    let totalTime = 0;
+    let totalIdealTime = 0;
+    let lightning = 0;
+    let overtime = 0;
+
+    quizAttempts.forEach((attempt) => {
+      if (Array.isArray(attempt.history)) {
+        attempt.history.forEach((h: any) => {
+          totalQuestions++;
+          if (h.isCorrect) correctQuestions++;
+          const tSpent = Number(h.timeSpentSeconds) || 45;
+          const tIdeal = Number(h.idealTimeSeconds) || 60;
+          totalTime += tSpent;
+          totalIdealTime += tIdeal;
+          if (tSpent <= tIdeal * 0.7) lightning++;
+          else if (tSpent > tIdeal) overtime++;
+        });
+      }
+    });
+
+    if (totalQuestions > 0) {
+      return {
+        totalAnswered: totalQuestions,
+        accuracy: Math.round((correctQuestions / totalQuestions) * 100),
+        avgSeconds: Math.round(totalTime / totalQuestions),
+        timeSavedSeconds: totalIdealTime - totalTime,
+        lightningCount: lightning,
+        overtimeCount: overtime,
+        isRealTelemetry: true,
+        totalAttempts: quizAttempts.length,
+      };
+    }
+
+    return {
+      totalAnswered: 0,
+      accuracy: 0,
+      avgSeconds: 0,
+      timeSavedSeconds: 0,
+      lightningCount: 0,
+      overtimeCount: 0,
+      isRealTelemetry: false,
+    };
+  }, [sprintLogs, quizAttempts]);
+
+  // Total Marks in 7-Day Plan
+  const totalBoosterMarks = useMemo(() => {
+    return SEVEN_DAY_BOOSTER_PLAN.reduce((acc, d) => acc + d.targetMarks, 0);
+  }, []);
+
+  const completedMarksEarned = useMemo(() => {
+    return SEVEN_DAY_BOOSTER_PLAN.filter((d) => completedBoosterDays.includes(d.dayNumber)).reduce(
+      (acc, d) => acc + d.targetMarks,
+      0
+    );
+  }, [completedBoosterDays]);
+
+  return {
+    isEng,
+    activeViewMode,
+    setActiveViewMode,
+    activeBoosterDayNumber,
+    setActiveBoosterDayNumber,
+    completedBoosterDays,
+    toggleBoosterDayComplete,
+    selectedModuleId,
+    handleSelectModule,
+    currentQuestionIndex,
+    selectedOptionIndex,
+    setSelectedOptionIndex,
+    isAnswerSubmitted,
+    elapsedSeconds,
+    isTimerRunning,
+    setIsTimerRunning,
+    activeProfile,
+    activeQuestion,
+    activeBoosterDay,
+    sprintLogs,
+    sprintStats,
+    totalBoosterMarks,
+    completedMarksEarned,
+    handleSubmitAnswer,
+    handleNextQuestion
+  };
+}

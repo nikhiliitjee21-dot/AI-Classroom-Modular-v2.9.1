@@ -1,0 +1,13 @@
+{
+  "name": "cherry-ai-classroom-modular",
+  "private": true,
+  "version": "2.9.1",
+  "scripts": {
+    "lint:all": "pnpm --dir backend lint && pnpm --dir student-app lint && pnpm --dir admin-dashboard lint",
+    "build:all": "pnpm --dir backend build && pnpm --dir student-app build && pnpm --dir admin-dashboard build",
+    "test:backend": "cd backend && ./node_modules/.bin/tsx scripts/test-explainer-flow-verification.ts && ./node_modules/.bin/tsx scripts/test-system-prompt-gate-shield.ts && ./node_modules/.bin/tsx scripts/test-byok-guard.ts && ./node_modules/.bin/tsx scripts/test-cross-app-sync.ts && ./node_modules/.bin/tsx scripts/test-referral-payout-system.ts && ./node_modules/.bin/tsx scripts/test-learning-analytics.ts",
+    "test:student": "cd student-app && ../backend/node_modules/.bin/tsx scripts/test-flashcard-transition-harmony.ts && ../backend/node_modules/.bin/tsx scripts/test-handshake-race.ts && ../backend/node_modules/.bin/tsx scripts/test-style2-sync-drift.ts && ../backend/node_modules/.bin/tsx scripts/test-typewriter-freeze-prevention.ts",
+    "test:smoke": "cd backend && ./node_modules/.bin/tsx scripts/test-smoke.ts",
+    "test:all": "pnpm test:backend && pnpm test:student && pnpm test:smoke"
+  }
+}
