@@ -16,28 +16,21 @@ export const PerformanceTrendTimelineTile: React.FC<PerformanceTrendTimelineTile
   const attemptsCount = dashboardStats.subjectAttempts?.length || 0;
 
   return (
-    <div className="w-full bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-xs flex flex-col justify-between space-y-3.5 text-left">
-      {/* 1. Header - Ultra-Clean */}
+    <div className="w-full bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between space-y-3.5 text-left">
+      {/* Minimal Header */}
       <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0">
-            <TrendingUp className="w-4 h-4 text-[#796AEF]" />
-          </div>
-          <div>
-            <h4 className="text-sm sm:text-base font-black text-slate-900 tracking-tight font-sans">
-              Accuracy Trendline
-            </h4>
-            <p className="text-[10.5px] sm:text-[11px] text-slate-400 font-medium">
-              Chronological test progression
-            </p>
-          </div>
+        <div className="flex items-center gap-2">
+          <TrendingUp className="w-4 h-4 text-[#796AEF]" />
+          <h4 className="text-sm font-black text-slate-900 tracking-tight">
+            Accuracy Trend
+          </h4>
         </div>
-        <span className="text-[10px] font-mono font-bold bg-[#796AEF]/10 text-[#796AEF] border border-[#796AEF]/20 px-2.5 py-0.5 rounded-full shadow-2xs">
+        <span className="text-[11px] font-mono font-bold bg-indigo-50 text-[#796AEF] px-2.5 py-0.5 rounded-full">
           {attemptsCount} Test{attemptsCount === 1 ? "" : "s"}
         </span>
       </div>
 
-      {/* Elegant custom inline SVG Line Chart */}
+      {/* Inline SVG Line Chart */}
       <div className="h-44 w-full relative flex items-center justify-center">
         {(() => {
           // Chronological attempts (ascending order of parsed timestamp)
@@ -48,14 +41,11 @@ export const PerformanceTrendTimelineTile: React.FC<PerformanceTrendTimelineTile
 
           if (count === 0) {
             return (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center space-y-1 bg-slate-50/80 rounded-2xl border border-dashed border-slate-200/80 p-4 select-none">
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center space-y-1 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200/80 p-4 select-none">
                 <span className="text-base">⏳</span>
-                <h6 className="text-xs font-bold text-slate-800">
-                  No Test History Yet
-                </h6>
-                <p className="text-[10.5px] text-slate-400 max-w-xs leading-normal">
-                  Complete classroom quizzes to unlock your learning trajectory curve.
-                </p>
+                <span className="text-xs font-bold text-slate-700">
+                  No quizzes yet
+                </span>
               </div>
             );
           }

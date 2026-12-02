@@ -21,29 +21,22 @@ export const MicroDiagnosticsHero: React.FC<MicroDiagnosticsHeroProps> = ({
   const criticalCount = microDiagnosticsData?.criticalGapsCount || 0;
   const inProgressCount = microDiagnosticsData?.practicingCount || 0;
   const latency = microDiagnosticsData?.overallAvgLatency || 0;
+  const formattedGrade = String(grade || "Class 10").toLowerCase().startsWith("class")
+    ? String(grade || "Class 10")
+    : `Class ${grade}`;
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 text-slate-900 shadow-xs relative overflow-hidden space-y-3.5 text-left">
-      {/* 1. Header Bar: Compact, Unboxed Typography */}
-      <div className="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-slate-100">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0">
-            <Crosshair className="w-4 h-4 text-[#796AEF]" />
-          </div>
-          <div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight font-sans">
-              Sub-Topic Diagnostics
-            </h3>
-            <div className="flex items-center gap-1.5 text-[10.5px] text-slate-400 font-medium">
-              <span>{subject || "All Subjects"}</span>
-              <span>•</span>
-              <span>{grade ? `Class ${grade}` : "Class 10"}</span>
-            </div>
-          </div>
+    <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 text-slate-900 shadow-2xs space-y-3.5 text-left">
+      {/* Minimal Header */}
+      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <div className="flex items-center gap-2 min-w-0">
+          <Crosshair className="w-4 h-4 text-[#796AEF] shrink-0" />
+          <h3 className="text-sm font-black text-slate-900 tracking-tight truncate">
+            Micro-Diagnostics
+          </h3>
         </div>
-
-        <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200/70 px-2.5 py-1 rounded-full shadow-2xs">
-          {totalTopics} Topics Assessed
+        <span className="text-[11px] font-mono font-bold text-slate-500 shrink-0">
+          {subject || "All"} · {formattedGrade}
         </span>
       </div>
 

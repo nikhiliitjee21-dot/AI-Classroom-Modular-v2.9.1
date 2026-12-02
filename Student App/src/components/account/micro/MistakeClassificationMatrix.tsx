@@ -79,17 +79,10 @@ export const MistakeClassificationMatrix: React.FC<MistakeClassificationMatrixPr
       {/* Header Bar */}
       <div className="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-slate-100">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0">
-            <Crosshair className="w-4 h-4 text-[#796AEF]" />
-          </div>
-          <div>
-            <h4 className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight font-sans">
-              Error Classification Matrix
-            </h4>
-            <p className="text-[10px] sm:text-[10.5px] text-slate-400 font-medium">
-              Tap archetype to isolate vulnerable sub-topics
-            </p>
-          </div>
+          <Crosshair className="w-4 h-4 text-[#796AEF] shrink-0" />
+          <h4 className="text-sm font-black text-slate-900 tracking-tight">
+            Mistake Matrix
+          </h4>
         </div>
 
         {microMistakeFilter !== "all" ? (
