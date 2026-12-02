@@ -144,7 +144,10 @@ export function useTaraGuideLiveSession({
           console.warn("[WS Guide Live] Session ended/errored:", msg.error);
           disconnectTara();
           if (msg.type === "error") {
-            onToast?.(msg.error || "Voice connection closed.", "error");
+            if (msg.needsApiKey && typeof window !== "undefined") {
+              window.dispatchEvent(new CustomEvent("cherry_missing_api_key"));
+            }
+            onToast?.(msg.error || msg.message || "Voice connection closed.", "error");
           }
         }
       } catch (err) {

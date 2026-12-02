@@ -167,7 +167,10 @@ export async function processLiveServerMessage(
       }
     } else if (msg.type === "error") {
       ctx.setSessionState("error");
-      ctx.onToast(msg.error || "A connection fault occurred.", "error");
+      if (msg.needsApiKey && typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("cherry_missing_api_key"));
+      }
+      ctx.onToast(msg.error || msg.message || "A connection fault occurred.", "error");
     }
   } catch (err) {
     console.error("[Client Hook] WS process message failed:", err);

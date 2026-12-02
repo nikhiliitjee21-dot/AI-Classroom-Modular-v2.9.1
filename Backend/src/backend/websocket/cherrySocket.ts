@@ -1,5 +1,6 @@
 import { WebSocketServer, WebSocket } from "ws";
 import { resolveApiKey, getAiClient } from "../config/gemini";
+import { ensureSocketApiKey } from "./wsApiKeyGuard";
 import { getOrCreateSession, activeDocument as globalActiveDoc } from "../state/sessionStore";
 import { sliceMarkdownToTopics } from "../state/explainerTopicPartitioner";
 import { buildCherrySystemInstruction } from "./cherry/cherryPrompts";
@@ -33,6 +34,7 @@ export function attachCherrySocket(wss: WebSocketServer): void {
     const sessionId = requestUrl ? requestUrl.searchParams.get("sessionId") : null;
     const customKey = requestUrl ? requestUrl.searchParams.get("apiKey") || requestUrl.searchParams.get("geminiApiKey") || "" : "";
     const effectiveApiKey = resolveApiKey(customKey);
+    if (!ensureSocketApiKey(clientWs, effectiveApiKey, "WS Live")) return;
     const activeAiClient = getAiClient(effectiveApiKey);
 
     const sessionState = getOrCreateSession(sessionId);

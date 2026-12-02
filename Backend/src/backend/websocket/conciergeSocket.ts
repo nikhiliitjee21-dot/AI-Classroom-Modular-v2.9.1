@@ -2,6 +2,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { Modality } from "@google/genai";
 import { resolveApiKey, getAiClient } from "../config/gemini";
 import { connectWithLiveFallback } from "./liveConnectionHelper";
+import { ensureSocketApiKey } from "./wsApiKeyGuard";
 
 /**
  * Attaches the WebSocket connection handler for Aditi Concierge Live Voice Assistant.
@@ -11,6 +12,7 @@ export function attachConciergeSocket(wssConcierge: WebSocketServer): void {
   const requestUrl = req && req.url ? new URL(req.url, `http://${req.headers?.host || "localhost"}`) : null;
   const customKey = requestUrl ? (requestUrl.searchParams.get("apiKey") || requestUrl.searchParams.get("geminiApiKey") || "") : "";
   const effectiveApiKey = resolveApiKey(customKey);
+  if (!ensureSocketApiKey(clientWs, effectiveApiKey, "WS Concierge")) return;
   const activeAiClient = getAiClient(effectiveApiKey);
 
   console.log(`[WS Concierge] Connecting to Aditi voice-to-voice assistant with key: ${effectiveApiKey ? `${effectiveApiKey.substring(0, 6)}...` : "none"}...`);

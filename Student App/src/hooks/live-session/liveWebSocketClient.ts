@@ -1,5 +1,6 @@
 import { SessionState } from "../../types";
 import { getWebSocketUrl } from "../../utils/apiConfig";
+import { getActiveApiKey } from "../../utils/geminiKeyStorage";
 
 export interface LiveWsConnectionParams {
   grade?: string;
@@ -11,6 +12,34 @@ export interface LiveWsConnectionParams {
   sessionId?: string | null;
   mode?: string;
   topicTitle?: string;
+}
+
+export function buildLiveWebSocketEndpoint(
+  currentParams: LiveWsConnectionParams,
+  apiKey?: string
+): string {
+  const params = new URLSearchParams();
+  if (currentParams.grade) params.append("grade", currentParams.grade);
+  if (currentParams.board) params.append("board", currentParams.board);
+  if (currentParams.mediumOfLearning) params.append("mediumOfLearning", currentParams.mediumOfLearning);
+  if (currentParams.studentName) params.append("studentName", currentParams.studentName);
+  if (currentParams.subject) params.append("subject", currentParams.subject);
+  if (typeof currentParams.activeTopicIndex === "number") {
+    params.append("activeTopicIndex", String(currentParams.activeTopicIndex));
+  }
+  if (currentParams.sessionId) {
+    params.append("sessionId", currentParams.sessionId);
+  }
+  if (currentParams.mode) {
+    params.append("mode", currentParams.mode);
+  }
+  if (currentParams.topicTitle) {
+    params.append("topic", currentParams.topicTitle);
+  }
+  if (apiKey && apiKey.trim()) {
+    params.append("apiKey", apiKey.trim());
+  }
+  return `/api/live?${params.toString()}`;
 }
 
 export interface LiveWsCallbacks {
@@ -50,28 +79,9 @@ export class LiveWebSocketClient {
   }
 
   private openSocket(): WebSocket | null {
-    const params = new URLSearchParams();
     const currentParams = this.getParams();
-
-    if (currentParams.grade) params.append("grade", currentParams.grade);
-    if (currentParams.board) params.append("board", currentParams.board);
-    if (currentParams.mediumOfLearning) params.append("mediumOfLearning", currentParams.mediumOfLearning);
-    if (currentParams.studentName) params.append("studentName", currentParams.studentName);
-    if (currentParams.subject) params.append("subject", currentParams.subject);
-    if (typeof currentParams.activeTopicIndex === "number") {
-      params.append("activeTopicIndex", String(currentParams.activeTopicIndex));
-    }
-    if (currentParams.sessionId) {
-      params.append("sessionId", currentParams.sessionId);
-    }
-    if (currentParams.mode) {
-      params.append("mode", currentParams.mode);
-    }
-    if (currentParams.topicTitle) {
-      params.append("topic", currentParams.topicTitle);
-    }
-
-    const wsEndpoint = `/api/live?${params.toString()}`;
+    const activeKey = getActiveApiKey();
+    const wsEndpoint = buildLiveWebSocketEndpoint(currentParams, activeKey);
     let ws: WebSocket;
 
     try {

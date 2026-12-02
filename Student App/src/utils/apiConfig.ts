@@ -5,7 +5,11 @@
  * with seamless fallback to same-origin relative URLs in local/unified development.
  */
 
-import { getActiveApiKey } from "./storage/geminiKeyStorage";
+import {
+  getActiveApiKey,
+  failoverFromRateLimitedKey,
+  handleUnauthorizedApiResponse,
+} from "./storage/geminiKeyStorage";
 
 /**
  * Returns the base HTTP/HTTPS URL for backend API requests.
@@ -84,30 +88,35 @@ export async function apiFetch(endpoint: string, init?: RequestInit): Promise<Re
     : {};
 
   const headers = new Headers(init?.headers || {});
+  let activeKey = "";
   if (!headers.has("x-gemini-api-key") && !headers.has("x-api-key")) {
-    const activeKey = getActiveApiKey();
+    activeKey = getActiveApiKey();
     if (activeKey) {
       headers.set("x-gemini-api-key", activeKey);
     }
+  } else {
+    activeKey = headers.get("x-gemini-api-key") || headers.get("x-api-key") || "";
   }
 
-  const res = await fetch(resolvedUrl, {
+  let res = await fetch(resolvedUrl, {
     ...defaultInit,
     ...init,
     headers,
   });
 
-  if (res.status === 401 && typeof window !== "undefined") {
-    res
-      .clone()
-      .json()
-      .then((body) => {
-        if (body?.needsApiKey || String(body?.error || "").includes("GEMINI_API_KEY")) {
-          window.dispatchEvent(new CustomEvent("cherry_missing_api_key"));
-        }
-      })
-      .catch(() => {});
+  if (res.status === 429 && activeKey) {
+    const standbyKey = failoverFromRateLimitedKey(activeKey);
+    if (standbyKey) {
+      headers.set("x-gemini-api-key", standbyKey);
+      res = await fetch(resolvedUrl, {
+        ...defaultInit,
+        ...init,
+        headers,
+      });
+    }
   }
+
+  handleUnauthorizedApiResponse(res, activeKey);
 
   return res;
 }

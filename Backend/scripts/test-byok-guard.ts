@@ -76,6 +76,65 @@ async function main() {
   );
   assert(subj === "Chemistry", `Offline subject classifier resolves Chemistry accurately (got ${subj})`);
 
+  // Phase 1-4 BYOK Hardening Assertions
+  sendApiError(mockRes, "Study generation failed", new Error("API_KEY_INVALID: expired"));
+  assert(
+    capturedStatus === 401 && capturedBody?.needsApiKey === true && capturedBody?.invalidApiKey === true,
+    "Invalid key (API_KEY_INVALID) returns HTTP 401 with needsApiKey & invalidApiKey"
+  );
+
+  const { WebSocket } = await import("ws");
+  const { ensureSocketApiKey } = await import("../src/backend/websocket/wsApiKeyGuard");
+  let wsPayload: any = null;
+  let wsCloseCode: number | undefined;
+  const mockWs = {
+    readyState: WebSocket.OPEN,
+    send: (d: string) => { wsPayload = JSON.parse(d); },
+    close: (code?: number) => { wsCloseCode = code; },
+  };
+  assert(
+    ensureSocketApiKey(mockWs, "", "WS Live") === false &&
+      wsPayload?.needsApiKey === true &&
+      wsCloseCode === 1008,
+    "WebSocket missing-key guard emits needsApiKey and closes 1008"
+  );
+
+  const store: Record<string, string> = {};
+  (globalThis as any).window = globalThis;
+  (globalThis as any).localStorage = {
+    getItem: (k: string) => store[k] ?? null,
+    setItem: (k: string, v: string) => { store[k] = v; },
+    removeItem: (k: string) => { delete store[k]; },
+  };
+  const liveWsPath = "../../student-app/src/hooks/live-session/liveWebSocketClient";
+  const { buildLiveWebSocketEndpoint } = await import(liveWsPath);
+  assert(
+    buildLiveWebSocketEndpoint({ grade: "Class 10" }, "AIzaLiveSocketKey123").includes("apiKey=AIzaLiveSocketKey123"),
+    "Live Classroom WebSocket URL injects active BYOK apiKey"
+  );
+
+  const keyStoragePath = "../../student-app/src/utils/storage/geminiKeyStorage";
+  const {
+    addStoredApiKey,
+    getAllStoredApiKeys,
+    failoverFromRateLimitedKey,
+    markApiKeyInvalid,
+  } = await import(keyStoragePath);
+  addStoredApiKey("AIzaPrimaryKey111111", "Primary");
+  addStoredApiKey("AIzaBackupKey222222", "Backup");
+  const switched = failoverFromRateLimitedKey("AIzaPrimaryKey111111", 5000);
+  assert(
+    switched === "AIzaBackupKey222222" &&
+      getAllStoredApiKeys()[0].status === "rate_limited" &&
+      failoverFromRateLimitedKey("AIzaBackupKey222222", 5000) === null,
+    "429 failover marks cooldown and prevents rate-limited key ping-pong"
+  );
+  markApiKeyInvalid("AIzaBackupKey222222");
+  assert(
+    getAllStoredApiKeys().find((k) => k.key === "AIzaBackupKey222222")?.status === "invalid",
+    "markApiKeyInvalid marks rejected key as invalid"
+  );
+
   console.log(`\n========================================`);
   console.log(`BYOK GUARD TESTS: ${passed + failed} | PASSED: ${passed} | FAILED: ${failed}`);
   console.log(`========================================`);

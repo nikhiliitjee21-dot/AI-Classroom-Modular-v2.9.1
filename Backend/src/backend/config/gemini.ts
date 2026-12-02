@@ -301,17 +301,28 @@ export async function generateContentWithRetry(
 // Standard API error response handler with 429 quota detection
 export function sendApiError(res: any, defaultPrefix: string, err: any) {
   const errMsg = err?.message || err?.toString() || "";
+  const upperMsg = errMsg.toUpperCase();
   const isMissingKey = Boolean(err?.needsApiKey) || errMsg.includes("GEMINI_API_KEY is not configured");
-  const isQuota = errMsg.includes("429") || 
-                  errMsg.toUpperCase().includes("RESOURCE_EXHAUSTED") || 
+  const isInvalidKey =
+    !isMissingKey &&
+    (upperMsg.includes("API_KEY_INVALID") ||
+      upperMsg.includes("API KEY NOT VALID") ||
+      err?.status === 401 ||
+      err?.status === 403 ||
+      (errMsg.includes("403") && upperMsg.includes("API KEY")));
+  const needsApiKey = isMissingKey || isInvalidKey;
+  const isQuota = !needsApiKey && (
+                  errMsg.includes("429") || 
+                  upperMsg.includes("RESOURCE_EXHAUSTED") || 
                   errMsg.toLowerCase().includes("quota") ||
                   errMsg.toLowerCase().includes("rate limit") ||
-                  err?.status === 429;
-  const status = isMissingKey ? 401 : (isQuota ? 429 : 500);
+                  err?.status === 429);
+  const status = needsApiKey ? 401 : (isQuota ? 429 : 500);
   return res.status(status).json({ 
     error: `${defaultPrefix}: ${errMsg}`, 
     isQuota,
-    needsApiKey: isMissingKey,
+    needsApiKey,
+    invalidApiKey: isInvalidKey,
     code: status 
   });
 }

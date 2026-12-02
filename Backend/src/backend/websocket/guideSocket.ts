@@ -2,6 +2,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { Modality } from "@google/genai";
 import { resolveApiKey, getAiClient } from "../config/gemini";
 import { connectWithLiveFallback } from "./liveConnectionHelper";
+import { ensureSocketApiKey } from "./wsApiKeyGuard";
 
 /**
  * Attaches the WebSocket connection handler for Tara Ma'am (Socratic Problem & Numerical Guide).
@@ -16,6 +17,7 @@ export function attachGuideSocket(wssGuideLive: WebSocketServer): void {
   const replyContext = requestUrl ? (requestUrl.searchParams.get("replyContext") || "") : "";
   const customKey = requestUrl ? (requestUrl.searchParams.get("apiKey") || requestUrl.searchParams.get("geminiApiKey") || "") : "";
   const effectiveApiKey = resolveApiKey(customKey);
+  if (!ensureSocketApiKey(clientWs, effectiveApiKey, "WS Guide Live")) return;
   const activeAiClient = getAiClient(effectiveApiKey);
 
   console.log(`[WS Guide Live] Student connected: ${studentName}, Grade: ${grade}, Board: ${board}, Subject: ${subject}. Initializing Tara Ma'am with key: ${effectiveApiKey ? `${effectiveApiKey.substring(0, 6)}...` : "none"}...`);

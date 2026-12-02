@@ -125,6 +125,83 @@ export function resetKeyStatus(id: string, newStatus: StoredApiKey["status"]): v
   saveAllStoredApiKeys(updated);
 }
 
+export function markApiKeyInvalid(keyValue: string): void {
+  const cleanKey = keyValue.trim();
+  if (!cleanKey) return;
+  const pool = getAllStoredApiKeys();
+  const updated = pool.map((k) =>
+    k.key.trim() === cleanKey ? { ...k, status: "invalid" as const } : k
+  );
+  saveAllStoredApiKeys(updated);
+}
+
+export function handleUnauthorizedApiResponse(res: Response, usedKey?: string): void {
+  if (res.status !== 401 || typeof window === "undefined") return;
+  res
+    .clone()
+    .json()
+    .then((body) => {
+      if (body?.invalidApiKey && usedKey) {
+        markApiKeyInvalid(usedKey);
+      }
+      if (
+        body?.needsApiKey ||
+        body?.invalidApiKey ||
+        String(body?.error || "").includes("GEMINI_API_KEY")
+      ) {
+        window.dispatchEvent(new CustomEvent("cherry_missing_api_key"));
+      }
+    })
+    .catch(() => {});
+}
+
+export function failoverFromRateLimitedKey(
+  failedKey: string,
+  cooldownMs = 60_000
+): string | null {
+  const cleanFailed = failedKey.trim();
+  if (!cleanFailed) return null;
+
+  const now = Date.now();
+  const pool = getAllStoredApiKeys().map((k) => {
+    if (k.status === "rate_limited" && k.cooldownUntil && k.cooldownUntil <= now) {
+      return { ...k, status: "standby" as const, cooldownUntil: undefined };
+    }
+    return k;
+  });
+
+  const standby = pool.find(
+    (k) => k.status === "standby" && k.key.trim() !== cleanFailed
+  );
+  if (!standby) {
+    saveAllStoredApiKeys(pool);
+    return null;
+  }
+
+  const updated = pool.map((k) => {
+    if (k.key.trim() === cleanFailed) {
+      return {
+        ...k,
+        status: "rate_limited" as const,
+        cooldownUntil: now + cooldownMs,
+      };
+    }
+    if (k.id === standby.id) {
+      return {
+        ...k,
+        status: "active" as const,
+        cooldownUntil: undefined,
+        lastUsed: now,
+      };
+    }
+    return k;
+  });
+
+  saveAllStoredApiKeys(updated);
+  safeSetItem(GEMINI_API_KEY_STORAGE, standby.key.trim());
+  return standby.key.trim();
+}
+
 export function maskApiKey(key: string): string {
   if (!key || key.length < 8) return "••••••••";
   return `${key.slice(0, 4)}••••••••${key.slice(-4)}`;
@@ -153,8 +230,36 @@ export async function validateGeminiApiKey(key: string): Promise<{
         message: errData?.error?.message || "Verification rejected by Google API.",
       };
     }
-  } catch (err: any) {
-    // If client fetch is blocked by CORS, provide graceful fallback
+  } catch {
+    // Direct Google API fetch failed (CORS/network); fall back to backend validator
+    try {
+      const envBase = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
+      const validateUrl = envBase
+        ? `${envBase}/api/validate-gemini-key`
+        : "/api/validate-gemini-key";
+      const backendRes = await fetch(validateUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-gemini-api-key": cleanKey,
+        },
+        ...(envBase ? { credentials: "include" as RequestCredentials } : {}),
+      });
+      const backendData = await backendRes.json().catch(() => ({}));
+      if (backendRes.ok && backendData?.valid) {
+        return {
+          valid: true,
+          message: backendData.message,
+          model: backendData.model || "gemini-3.8-flash",
+        };
+      }
+      if (backendRes.status >= 400 && backendRes.status < 500) {
+        return {
+          valid: false,
+          message: backendData?.error || "Verification rejected by backend validator.",
+        };
+      }
+    } catch {}
     return {
       valid: true,
       message: "Key saved locally (validation deferred).",
@@ -191,17 +296,16 @@ export async function fetchWithKeyFailover(
   try {
     const res = await fetch(targetUrl, enhancedOptions);
 
-    // If rate limit hit (429) and multiple keys exist, switch key and retry once
-    if (res.status === 429) {
-      const pool = getAllStoredApiKeys();
-      const standby = pool.find((k) => k.status === "standby");
-      if (standby) {
-        setActiveApiKey(standby.id);
-        headers.set("x-gemini-api-key", standby.key);
+    // If rate limit hit (429) and multiple keys exist, mark cooldown & switch key once
+    if (res.status === 429 && activeKey) {
+      const standbyKey = failoverFromRateLimitedKey(activeKey);
+      if (standbyKey) {
+        headers.set("x-gemini-api-key", standbyKey);
         return fetch(targetUrl, { ...enhancedOptions, headers });
       }
     }
 
+    handleUnauthorizedApiResponse(res, activeKey);
     return res;
   } catch (err) {
     throw err;

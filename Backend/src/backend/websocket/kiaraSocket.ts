@@ -2,6 +2,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { Modality } from "@google/genai";
 import { resolveApiKey, getAiClient } from "../config/gemini";
 import { connectWithLiveFallback } from "./liveConnectionHelper";
+import { ensureSocketApiKey } from "./wsApiKeyGuard";
 
 /**
  * Attaches the WebSocket connection handler for Kiara Live Academic & Mindset Counselor.
@@ -16,6 +17,7 @@ export function attachKiaraSocket(wssKiaraLive: WebSocketServer): void {
   const rawPerf = requestUrl ? requestUrl.searchParams.get("performanceData") : null;
   const customKey = requestUrl ? (requestUrl.searchParams.get("apiKey") || requestUrl.searchParams.get("geminiApiKey") || "") : "";
   const effectiveApiKey = resolveApiKey(customKey);
+  if (!ensureSocketApiKey(clientWs, effectiveApiKey, "WS Kiara Live")) return;
   const activeAiClient = getAiClient(effectiveApiKey);
 
   let perfSummary = "No detailed performance analytics recorded yet.";
