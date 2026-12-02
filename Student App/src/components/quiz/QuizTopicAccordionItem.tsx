@@ -33,55 +33,50 @@ export const QuizTopicAccordionItem: React.FC<QuizTopicAccordionItemProps> = ({
       }`}
     >
       {/* Main Clickable Header Row */}
-      <div className="p-2.5 sm:p-3.5 flex items-center justify-between gap-2 sm:gap-3">
+      <div className="p-2 sm:p-2.5 flex items-center justify-between gap-2">
         {/* Selection Checkbox & Topic Info */}
         <div
           onClick={onToggleSelect}
-          className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 cursor-pointer select-none active:scale-[0.99]"
+          className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer select-none active:scale-[0.99]"
         >
           {/* Custom Checkbox Touch Target */}
-          <div className="min-w-[36px] min-h-[36px] -ml-1 rounded-xl flex items-center justify-center shrink-0 cursor-pointer active:scale-90">
+          <div className="min-w-[32px] min-h-[32px] rounded-lg flex items-center justify-center shrink-0 cursor-pointer active:scale-90">
             <div
-              className={`w-5 h-5 rounded-lg flex items-center justify-center transition-all ${
+              className={`w-4.5 h-4.5 rounded-md flex items-center justify-center transition-all ${
                 isSelected
-                  ? "bg-[#796AEF] text-white shadow-xs"
+                  ? "bg-[#796AEF] text-white shadow-2xs"
                   : "border-2 border-slate-300 bg-white hover:border-slate-400"
               }`}
             >
-              {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+              {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
             </div>
           </div>
 
-          {/* Topic Title & Context Badges */}
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span
-                className={`text-xs sm:text-[13.5px] font-extrabold truncate ${
-                  isSelected ? "text-slate-900" : "text-slate-700"
-                }`}
-              >
-                {topic.title}
+          {/* Topic Title & Compact Inline Badges */}
+          <div className="min-w-0 flex-1 flex items-center gap-1.5 flex-wrap">
+            <span
+              className={`text-xs sm:text-[13px] font-bold truncate ${
+                isSelected ? "text-slate-900" : "text-slate-700"
+              }`}
+            >
+              {topic.title}
+            </span>
+            {topic.isCurrent && (
+              <span className="bg-amber-100/80 text-amber-900 text-[9.5px] font-bold px-1.5 py-0.2 rounded">
+                Live
               </span>
-            </div>
-
-            <div className="flex items-center gap-1.5 text-[10px] text-slate-500 font-mono">
-              {topic.isCurrent && (
-                <span className="bg-amber-100/80 text-amber-900 font-bold px-1.5 py-0.2 rounded-md">
-                  Live
-                </span>
-              )}
-              {topic.hasBoardNotes && (
-                <span className="bg-emerald-100/80 text-emerald-800 font-bold px-1.5 py-0.2 rounded-md flex items-center gap-0.5">
-                  <FileText className="w-2.5 h-2.5" />
-                  <span>Notes</span>
-                </span>
-              )}
-              {hasFormulas && (
-                <span className="text-slate-400">
-                  {topic.formulas!.length} formula{topic.formulas!.length > 1 ? "s" : ""}
-                </span>
-              )}
-            </div>
+            )}
+            {topic.hasBoardNotes && (
+              <span className="bg-emerald-100/80 text-emerald-800 text-[9.5px] font-bold px-1.5 py-0.2 rounded inline-flex items-center gap-0.5">
+                <FileText className="w-2.5 h-2.5" />
+                <span>Notes</span>
+              </span>
+            )}
+            {hasFormulas && (
+              <span className="text-[10px] font-mono text-slate-400">
+                {topic.formulas!.length}f
+              </span>
+            )}
           </div>
         </div>
 

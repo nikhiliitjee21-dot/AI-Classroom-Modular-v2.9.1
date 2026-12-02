@@ -33,8 +33,8 @@ export const QuizLeaderboardPeerRankings: React.FC<QuizLeaderboardPeerRankingsPr
       <div className="flex items-center justify-between border-b border-[#EFF1F5] pb-2">
         <div className="flex items-center gap-1.5">
           <Crown className="w-4 h-4 text-amber-500" />
-          <h6 className="text-[11.5px] font-black uppercase tracking-wider text-[#1E293B]">
-            Classroom Peer Standings
+          <h6 className="text-xs font-black text-[#1E293B] tracking-tight">
+            Peer Standings
           </h6>
         </div>
         <span className="text-[10px] font-mono text-[#4A4E5A] font-bold">
@@ -80,12 +80,9 @@ export const QuizLeaderboardPeerRankings: React.FC<QuizLeaderboardPeerRankingsPr
                 </div>
               </div>
 
-              <div className="text-right">
-                <span className="text-[12px] font-mono font-black text-[#1E293B] block">
-                  {peer.scoreAcc}%
-                </span>
-                <span className="text-[8.5px] text-[#4A4E5A] uppercase font-mono">Avg Accuracy</span>
-              </div>
+              <span className="text-xs font-mono font-black text-[#1E293B]">
+                {peer.scoreAcc}%
+              </span>
             </div>
           );
         })}

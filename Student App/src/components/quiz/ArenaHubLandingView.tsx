@@ -29,7 +29,7 @@ export const ArenaHubLandingView: React.FC<ArenaHubLandingViewProps> = ({
       {/* Mode Selector Header Title */}
       <div className="px-1 flex items-center justify-between">
         <h3 className="text-base font-black text-slate-900 tracking-tight">
-          Choose Your Arena Mode
+          Arena
         </h3>
         <span className="text-xs font-bold text-[#796AEF] bg-[#796AEF]/10 border border-[#796AEF]/20 px-3 py-1 rounded-full shrink-0">
           {grade}

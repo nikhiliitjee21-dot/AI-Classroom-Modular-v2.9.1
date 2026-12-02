@@ -29,8 +29,8 @@ export const QuizLeaderboardHistoryList: React.FC<QuizLeaderboardHistoryListProp
       <div className="flex items-center justify-between border-b border-[#EFF1F5] pb-2">
         <div className="flex items-center gap-1.5">
           <Clock className="w-3.5 h-3.5 text-[#796AEF]" />
-          <h6 className="text-[11.5px] font-black uppercase tracking-wider text-[#1E293B]">
-            Past Quiz History ({filteredAttempts.length})
+          <h6 className="text-xs font-black text-[#1E293B] tracking-tight">
+            History ({filteredAttempts.length})
           </h6>
         </div>
 
@@ -53,26 +53,21 @@ export const QuizLeaderboardHistoryList: React.FC<QuizLeaderboardHistoryListProp
       </div>
 
       {loading ? (
-        <div className="py-6 text-center space-y-2">
+        <div className="py-6 text-center space-y-1.5">
           <RefreshCw className="w-4 h-4 text-[#796AEF] animate-spin mx-auto" />
-          <p className="text-[11px] font-mono text-[#4A4E5A] font-bold uppercase">
-            Fetching Firestore Quiz Records...
+          <p className="text-[11px] font-mono text-[#4A4E5A] font-bold">
+            Loading...
           </p>
         </div>
       ) : filteredAttempts.length === 0 ? (
-        <div className="py-6 text-center space-y-2 bg-[#F6F7FB] border border-dashed border-[#EFF1F5] rounded-xl">
-          <Brain className="w-7 h-7 text-[#4A4E5A]/40 mx-auto" />
-          <div className="space-y-0.5">
-            <p className="text-[11.5px] font-bold text-[#1E293B]">No Past Quiz Attempts Logged Yet</p>
-            <p className="text-[10.5px] text-[#4A4E5A]">
-              Take your first aligned classroom quiz to appear on the Firestore leaderboard!
-            </p>
-          </div>
+        <div className="py-6 text-center space-y-2.5 bg-[#F6F7FB] border border-dashed border-[#EFF1F5] rounded-xl">
+          <Brain className="w-6 h-6 text-[#4A4E5A]/40 mx-auto" />
+          <p className="text-xs font-bold text-[#1E293B]">No quizzes yet</p>
           <button
             onClick={onStartQuiz}
-            className="mt-1 px-3 py-1.5 bg-[#796AEF] hover:bg-[#6858E0] text-white text-[11px] font-black rounded-xl inline-flex items-center gap-1 transition-all cursor-pointer shadow-xs"
+            className="px-3.5 py-1.5 bg-[#796AEF] hover:bg-[#6858E0] text-white text-xs font-bold rounded-xl inline-flex items-center gap-1 transition-all cursor-pointer shadow-2xs"
           >
-            <span>Take Your First Quiz Now ⚡</span>
+            <span>Start Quiz</span>
           </button>
         </div>
       ) : (

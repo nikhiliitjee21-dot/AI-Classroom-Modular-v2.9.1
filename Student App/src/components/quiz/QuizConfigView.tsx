@@ -115,7 +115,7 @@ export const QuizConfigView: React.FC<QuizConfigViewProps> = ({
             onClick={() => setCurrentStep(2)}
             className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-[#796AEF] hover:bg-[#6858E0] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer active:scale-[0.99]"
           >
-            <span>Continue to Topics ({extractedTopics.length} Available)</span>
+            <span>Next: Topics</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
@@ -154,7 +154,7 @@ export const QuizConfigView: React.FC<QuizConfigViewProps> = ({
               className="min-h-[46px] py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-[0.99]"
             >
               <ArrowLeft className="w-4 h-4 text-slate-500" />
-              <span>Back to Subject</span>
+              <span>Back</span>
             </button>
 
             <button
@@ -169,8 +169,8 @@ export const QuizConfigView: React.FC<QuizConfigViewProps> = ({
             >
               <span>
                 {topicSource === "upload" && selectedTopicIndices.length === 0
-                  ? "Upload Chapter First"
-                  : "Next: Parameters"}
+                  ? "Upload First"
+                  : "Next: Settings"}
               </span>
               <ArrowRight className="w-4 h-4" />
             </button>
@@ -187,7 +187,7 @@ export const QuizConfigView: React.FC<QuizConfigViewProps> = ({
             className="w-full min-h-[42px] py-2 px-3 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-slate-500" />
-            <span>Change Topics ({selectedTopicIndices.length} Selected)</span>
+            <span>Back to Topics</span>
           </button>
 
           <QuizParameterDeck

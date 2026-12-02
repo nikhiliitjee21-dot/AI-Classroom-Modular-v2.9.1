@@ -27,11 +27,11 @@ export const BattleHeroCard: React.FC<BattleHeroCardProps> = ({ onSelect }) => {
               <Swords className="w-5.5 h-5.5 xs:w-6 xs:h-6 text-[#796AEF]" />
             </div>
             <div className="min-w-0">
-              <h4 className="text-sm xs:text-base sm:text-lg font-black tracking-tight text-white whitespace-nowrap">
+              <h4 className="text-base sm:text-lg font-black tracking-tight text-white whitespace-nowrap">
                 Battle Arena
               </h4>
-              <div className="text-[11px] xs:text-xs font-semibold text-white/80 truncate">
-                Multiplayer · 1v1 Speed Duel
+              <div className="text-xs font-semibold text-white/80 truncate">
+                1v1 Speed Duel
               </div>
             </div>
           </div>
@@ -40,11 +40,6 @@ export const BattleHeroCard: React.FC<BattleHeroCardProps> = ({ onSelect }) => {
             <span>Live 1v1</span>
           </span>
         </div>
-
-        {/* Description */}
-        <p className="text-xs font-medium text-white/90 leading-relaxed">
-          Compete in real-time speed quizzes against an AI Rival or invite friends with a Room Code. Fast answers earn combo multipliers!
-        </p>
 
         {/* High-Contrast White Action Button */}
         <button

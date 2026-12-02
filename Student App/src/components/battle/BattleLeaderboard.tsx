@@ -38,36 +38,27 @@ export const BattleLeaderboard: React.FC<BattleLeaderboardProps> = ({
     <div className={`bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-xs space-y-4 text-left ${className}`}>
       {/* Header with Title & Room Selector */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 flex items-center justify-center shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-[#796AEF]/10 flex items-center justify-center shrink-0">
             <Trophy className="w-4 h-4 text-[#796AEF]" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h4 className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wide">
-                {t("liveBattleLeaderboard") || "Live Battle Leaderboard"}
-              </h4>
-              <span className="flex items-center gap-1 bg-[#796AEF]/10 border border-[#796AEF]/25 text-[#796AEF] text-[9px] font-bold px-1.5 py-0.5 rounded-full">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#796AEF] animate-pulse" />
-                {t("realTimeBadge") || "Real-Time"}
-              </span>
-            </div>
-            <p className="text-[10px] text-slate-500 font-medium truncate max-w-[240px] sm:max-w-xs">
-              Room: <span className="text-[#796AEF] font-bold">{activeTitle}</span>
+          <div className="min-w-0">
+            <h4 className="text-xs sm:text-sm font-black text-slate-900 tracking-tight">
+              {t("liveBattleLeaderboard") || "Battle Standings"}
+            </h4>
+            <p className="text-[11px] text-[#796AEF] font-bold truncate max-w-[240px] sm:max-w-xs">
+              {activeTitle}
             </p>
           </div>
         </div>
 
         {/* Room Switcher (if multiple rooms provided) */}
         {availableRooms.length > 1 && (
-          <div className="flex items-center gap-1.5">
-            <label htmlFor="battle-room-select" className="text-[10px] text-slate-400 font-medium whitespace-nowrap">
-              {t("switchRoom") || "Switch Room:"}
-            </label>
-            <select
-              id="battle-room-select"
-              value={selectedRoomId}
-              onChange={(e) => setSelectedRoomId(e.target.value)}
+          <select
+            id="battle-room-select"
+            aria-label="Select battle room"
+            value={selectedRoomId}
+            onChange={(e) => setSelectedRoomId(e.target.value)}
               className="text-[11px] font-bold bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1 text-slate-800 focus:outline-none focus:border-[#796AEF] transition-all cursor-pointer"
             >
               {availableRooms.map((r) => {
@@ -79,7 +70,6 @@ export const BattleLeaderboard: React.FC<BattleLeaderboardProps> = ({
                 );
               })}
             </select>
-          </div>
         )}
       </div>
 

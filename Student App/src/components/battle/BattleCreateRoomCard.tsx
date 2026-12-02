@@ -66,23 +66,13 @@ export const BattleCreateRoomCard: React.FC<BattleCreateRoomCardProps> = ({
 
   return (
     <div className="lg:col-span-7 bg-[#FFFFFF] rounded-3xl border border-[#EFF1F5] p-4 sm:p-5 shadow-xs space-y-4 text-left">
-      <div className="flex items-center justify-between border-b border-[#EFF1F5] pb-3">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-2xl bg-[#796AEF]/10 text-[#796AEF] border border-[#796AEF]/20">
-            <Plus className="w-4 h-4 font-black" />
-          </div>
-          <div>
-            <h4 className="text-xs sm:text-sm font-black text-[#1E293B] uppercase tracking-wide">
-              1. {t("createBattleRoom") || "Create Battle Room"}
-            </h4>
-            <p className="text-[10px] text-[#4A4E5A] font-medium">
-              {t("createRoomDesc") || "Host a quiz room & invite your friends via code"}
-            </p>
-          </div>
+      <div className="flex items-center gap-2.5 border-b border-[#EFF1F5] pb-3">
+        <div className="p-2 rounded-xl bg-[#796AEF]/10 text-[#796AEF]">
+          <Plus className="w-4 h-4" />
         </div>
-        <span className="text-[9px] font-mono font-bold bg-[#796AEF] text-white px-2 py-0.5 rounded-full">
-          {t("hostModeBadge") || "Host Mode"}
-        </span>
+        <h4 className="text-xs sm:text-sm font-black text-[#1E293B] uppercase tracking-wide">
+          {t("createBattleRoom") || "Create Room"}
+        </h4>
       </div>
 
       <div className="space-y-3.5 text-left text-xs">
