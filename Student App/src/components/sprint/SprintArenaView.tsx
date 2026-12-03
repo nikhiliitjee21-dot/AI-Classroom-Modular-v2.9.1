@@ -71,7 +71,7 @@ export const SprintArenaView: React.FC<SprintArenaViewProps> = ({
   const isNearOvertime = !isOvertime && elapsedSeconds > activeQuestion.idealSeconds * 0.75;
 
   return (
-    <div className="space-y-4 text-left">
+    <div className="space-y-3 text-left">
       {/* Module Selector Strip */}
       <SprintTrackSelector
         isEng={isEng}
@@ -81,10 +81,10 @@ export const SprintArenaView: React.FC<SprintArenaViewProps> = ({
       />
 
       {/* Interactive Live Speed Sprint Arena Card */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-2xs space-y-3.5">
         {/* Arena Header: Progress & Active Stopwatch */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-          <div className="space-y-1 min-w-0">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+          <div className="space-y-1 w-full sm:flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-mono font-bold uppercase tracking-wider bg-indigo-50 text-[#796AEF] border border-indigo-200/70 px-2 py-0.5 rounded-md shadow-2xs">
                 {isEng

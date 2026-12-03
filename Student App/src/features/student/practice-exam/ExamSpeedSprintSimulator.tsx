@@ -10,7 +10,6 @@ import { SprintHeroScoreboard } from "../../../components/sprint/SprintHeroScore
 import { SprintModeSwitcher } from "../../../components/sprint/SprintModeSwitcher";
 import { SprintArenaView } from "../../../components/sprint/SprintArenaView";
 import { SprintBoosterView } from "../../../components/sprint/SprintBoosterView";
-import { SprintPedagogyRationale } from "../../../components/sprint/SprintPedagogyRationale";
 
 export type {
   ExamSpeedSprintSimulatorProps,
@@ -34,7 +33,7 @@ export const ExamSpeedSprintSimulator: React.FC<ExamSpeedSprintSimulatorProps> =
   const sprint = useSpeedSprintSimulator({ mediumOfLearning, isEnglish, quizAttempts, studentGrade });
 
   return (
-    <div className="space-y-6 animate-fade-in text-left">
+    <div className="space-y-3 animate-fade-in text-left w-full max-w-full overflow-hidden">
       {/* Hero Header for Exam Speed Pacing & 7-Day Booster */}
       <SprintHeroScoreboard
         isEng={sprint.isEng}
@@ -89,9 +88,6 @@ export const ExamSpeedSprintSimulator: React.FC<ExamSpeedSprintSimulatorProps> =
           onEnterClassroom={onEnterClassroom}
         />
       )}
-
-      {/* Pedagogy Callout */}
-      <SprintPedagogyRationale isEng={sprint.isEng} />
     </div>
   );
 };
