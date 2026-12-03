@@ -141,6 +141,7 @@ export const PerformanceWorkspaceView: React.FC<PerformanceWorkspaceViewProps> =
                   <CurriculumBlindspotTracker
                     studentName={studentName || "Student"}
                     studentGrade={typeof grade === "number" ? grade : (parseInt(String(grade).replace(/\D/g, ""), 10) || 10)}
+                    studentBoard={board}
                     pastSessions={pastSessions}
                     quizAttempts={quizAttempts}
                     snapshots={snapshots}

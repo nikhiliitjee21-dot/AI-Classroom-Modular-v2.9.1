@@ -97,11 +97,11 @@ export const MacroRadarChartTile: React.FC<MacroRadarChartTileProps> = ({
         </span>
       </div>
 
-      {/* 2. Middle Section: Responsive Radar SVG + Compact Insights Box */}
-      <div className="flex flex-col md:flex-row items-center md:items-stretch gap-3.5 justify-between flex-1">
+      {/* 2. Middle Section: Compact Mobile Radar + Tappable Score Chips */}
+      <div className="flex flex-col md:flex-row items-center md:items-stretch gap-3 justify-between flex-1">
         {/* SVG Radar Chart container */}
-        <div className="flex-1 flex flex-col items-center justify-center w-full py-1">
-          <div className="w-[240px] h-[240px] sm:w-[260px] sm:h-[260px] relative flex items-center justify-center">
+        <div className="flex-1 flex flex-col items-center justify-center w-full">
+          <div className="w-[190px] h-[190px] sm:w-[230px] sm:h-[230px] relative flex items-center justify-center">
             <svg
               viewBox={`0 0 ${width} ${height}`}
               className="w-full h-full overflow-visible select-none"
@@ -208,44 +208,35 @@ export const MacroRadarChartTile: React.FC<MacroRadarChartTileProps> = ({
               })}
             </svg>
           </div>
-
-          {/* Quick Dimension Touch Bar for Thumb Ergonomics */}
-          <div className="flex flex-wrap items-center justify-center gap-1.5 pt-2 max-w-sm">
-            {keys.map((k, idx) => {
-              const isSelected = activeDimensionIndex === idx;
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setActiveDimensionIndex(idx)}
-                  className={`min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-sans transition-all flex items-center gap-1 cursor-pointer active:scale-95 ${
-                    isSelected
-                      ? "bg-[#796AEF] text-white border border-[#796AEF] font-bold shadow-xs"
-                      : "bg-slate-50 hover:bg-[#796AEF]/10 text-slate-700 hover:text-[#796AEF] border border-slate-200/70 font-medium"
-                  }`}
-                >
-                  <span className="text-xs">{k.icon}</span>
-                  <span>{k.label}</span>
-                </button>
-              );
-            })}
-          </div>
         </div>
 
-        {/* Crisp Active Pillar Insight */}
-        <div className="w-full md:w-72 bg-indigo-50/50 p-3.5 rounded-2xl flex flex-col justify-center space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
-              <span>{dim.icon}</span>
-              <span>{dim.name}</span>
-            </span>
-            <span className="text-sm font-black font-mono text-[#796AEF]">
-              {dimensionScore}%
-            </span>
-          </div>
-          <p className="text-xs text-slate-600 font-medium leading-relaxed">
-            {dim.recommendation.replace("{score}", dimensionScore.toString())}
-          </p>
+        {/* Compact Tappable 5-Pillar Grid */}
+        <div className="w-full md:w-56 grid grid-cols-2 md:grid-cols-1 gap-1.5 content-center">
+          {keys.map((k, idx) => {
+            const isSelected = activeDimensionIndex === idx;
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setActiveDimensionIndex(idx)}
+                className={`px-2.5 py-2 rounded-xl flex items-center justify-between gap-1.5 text-xs transition-all cursor-pointer active:scale-[0.98] ${
+                  idx === 4 ? "col-span-2 md:col-span-1" : ""
+                } ${
+                  isSelected
+                    ? "bg-indigo-50 text-[#796AEF] ring-1 ring-[#796AEF]/30 font-bold"
+                    : "bg-slate-50/80 text-slate-700 hover:bg-slate-100 font-semibold"
+                }`}
+              >
+                <span className="truncate flex items-center gap-1.5">
+                  <span>{k.icon}</span>
+                  <span>{k.label}</span>
+                </span>
+                <span className="font-mono font-black text-slate-900 shrink-0">
+                  {k.val}%
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

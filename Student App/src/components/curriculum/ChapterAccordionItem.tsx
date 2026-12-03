@@ -55,13 +55,13 @@ export const ChapterAccordionItem: React.FC<ChapterAccordionItemProps> = ({
       {/* Chapter Main Bar (Accordion Header) */}
       <div
         onClick={onToggle}
-        className="p-3.5 sm:p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3.5 cursor-pointer hover:bg-slate-50/70 transition-colors select-none"
+        className="p-3.5 sm:p-4 md:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/70 transition-colors select-none"
       >
-        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+        <div className="flex items-start gap-2.5 w-full lg:flex-1 min-w-0">
           <button
             type="button"
             aria-label="Toggle Chapter"
-            className="p-1.5 sm:p-2 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors mt-0.5 sm:mt-0 min-h-[36px] min-w-[36px] flex items-center justify-center shrink-0 cursor-pointer"
+            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors mt-0.5 min-h-[32px] min-w-[32px] flex items-center justify-center shrink-0 cursor-pointer"
           >
             {isExpanded ? (
               <ChevronDown className="w-4 h-4 text-[#796AEF]" />
@@ -70,24 +70,24 @@ export const ChapterAccordionItem: React.FC<ChapterAccordionItemProps> = ({
             )}
           </button>
 
-          <div className="space-y-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <span className="text-[9.5px] font-mono font-bold uppercase tracking-wider bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200">
+          <div className="space-y-1.5 flex-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 whitespace-nowrap">
                 {chapter.subject} • Class {chapter.grade}
               </span>
 
-              <span className="text-[9.5px] font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                🎯 {chapter.boardWeightageMarks} {isEng ? "Marks in Board" : "अंक"}
+              <span className="text-[10px] font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200 whitespace-nowrap">
+                🎯 {chapter.boardWeightageMarks} {isEng ? "Marks" : "अंक"}
               </span>
 
               {chapter.tier === "critical" && (
-                <span className="text-[9px] font-mono font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200 uppercase">
+                <span className="text-[9.5px] font-mono font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200 uppercase whitespace-nowrap">
                   {isEng ? "High-Yield" : "मुख्य अध्याय"}
                 </span>
               )}
             </div>
 
-            <h4 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
+            <h4 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight break-words leading-snug">
               Chapter {chapter.chapterNumber}: {chapter.title}
               {!isEng && chapter.hindiTitle && (
                 <span className="ml-1.5 text-slate-500 font-normal text-xs sm:text-sm">
@@ -99,8 +99,8 @@ export const ChapterAccordionItem: React.FC<ChapterAccordionItemProps> = ({
         </div>
 
         {/* Chapter Completion Bar & Actions */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 md:justify-end shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 w-full md:w-auto">
-          <div className="space-y-1 text-left sm:text-right min-w-[130px]">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-4 lg:justify-end shrink-0 pt-2.5 lg:pt-0 border-t lg:border-t-0 border-slate-100 w-full lg:w-auto">
+          <div className="space-y-1 text-left sm:text-right flex-1 sm:flex-initial sm:min-w-[140px]">
             <div className="flex items-center justify-between text-[10.5px] font-mono">
               <span className="text-slate-500 font-bold">
                 {isEng ? "Coverage:" : "पूर्णता:"}

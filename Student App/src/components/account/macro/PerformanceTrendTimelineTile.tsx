@@ -16,22 +16,22 @@ export const PerformanceTrendTimelineTile: React.FC<PerformanceTrendTimelineTile
   const attemptsCount = dashboardStats.subjectAttempts?.length || 0;
 
   return (
-    <div className="w-full bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between space-y-3.5 text-left">
+    <div className="w-full bg-white ring-1 ring-slate-200/70 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between space-y-2.5 text-left">
       {/* Minimal Header */}
-      <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
           <TrendingUp className="w-4 h-4 text-[#796AEF]" />
-          <h4 className="text-sm font-black text-slate-900 tracking-tight">
+          <h4 className="text-xs sm:text-sm font-black text-slate-900 tracking-tight">
             Accuracy Trend
           </h4>
         </div>
-        <span className="text-[11px] font-mono font-bold bg-indigo-50 text-[#796AEF] px-2.5 py-0.5 rounded-full">
+        <span className="text-[10.5px] font-mono font-bold bg-indigo-50 text-[#796AEF] px-2 py-0.5 rounded-full">
           {attemptsCount} Test{attemptsCount === 1 ? "" : "s"}
         </span>
       </div>
 
       {/* Inline SVG Line Chart */}
-      <div className="h-44 w-full relative flex items-center justify-center">
+      <div className="h-28 sm:h-32 w-full relative flex items-center justify-center">
         {(() => {
           // Chronological attempts (ascending order of parsed timestamp)
           const chronological = [...(dashboardStats.subjectAttempts || [])].sort(

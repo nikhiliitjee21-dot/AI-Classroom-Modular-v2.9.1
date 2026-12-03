@@ -15,7 +15,6 @@ import { PrerequisiteHeroHeader } from "../../../components/prerequisites/Prereq
 import { PrerequisiteChainSelector } from "../../../components/prerequisites/PrerequisiteChainSelector";
 import { PrerequisiteDagPipeline } from "../../../components/prerequisites/PrerequisiteDagPipeline";
 import { PrerequisiteNodeModal } from "../../../components/prerequisites/PrerequisiteNodeModal";
-import { PrerequisiteRationaleCard } from "../../../components/prerequisites/PrerequisiteRationaleCard";
 
 export type { PrerequisiteGapFinderProps, PrerequisiteNode, ConceptDependencyChain };
 
@@ -51,7 +50,7 @@ export const PrerequisiteGapFinder: React.FC<PrerequisiteGapFinderProps> = ({
   } = usePrerequisiteDiagnosis({ pastSessions, quizAttempts, snapshots });
 
   return (
-    <div className="space-y-6 animate-fade-in text-left">
+    <div className="space-y-3 animate-fade-in text-left w-full max-w-full overflow-hidden">
       {/* Hero Header with Metrics */}
       <PrerequisiteHeroHeader
         isEng={isEng}
@@ -93,9 +92,6 @@ export const PrerequisiteGapFinder: React.FC<PrerequisiteGapFinderProps> = ({
         onDiscussWithCherry={onDiscussWithCherry}
         onEnterClassroom={onEnterClassroom}
       />
-
-      {/* Pedagogical Why-It-Works Callout */}
-      <PrerequisiteRationaleCard isEng={isEng} />
     </div>
   );
 };

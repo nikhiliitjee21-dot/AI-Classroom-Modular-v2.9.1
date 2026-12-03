@@ -3,7 +3,7 @@
  * Computes syllabus mastery, marks lock, blindspots, and search/filter states
  * from student past sessions, quiz attempts, and snapshots against the official curriculum.
  */
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   BoardType,
   StatusFilterType,
@@ -12,8 +12,24 @@ import {
 } from "./curriculumTypes";
 import { CURRICULUM_DATABASE } from "./curriculumData";
 
+const normalizeBoard = (raw?: string): BoardType => {
+  const val = (raw || "").trim().toLowerCase();
+  if (val.includes("icse")) return "ICSE";
+  if (val.includes("state")) return "State Board";
+  if (val.includes("neet")) return "NEET";
+  if (val.includes("jee")) return "JEE";
+  return "CBSE";
+};
+
+const normalizeGrade = (raw?: string | number): number => {
+  if (typeof raw === "number" && !Number.isNaN(raw)) return raw;
+  const parsed = parseInt(String(raw || "").replace(/\D/g, ""), 10);
+  return Number.isNaN(parsed) ? 12 : parsed;
+};
+
 interface UseCurriculumBlindspotParams {
   studentGrade?: string | number;
+  studentBoard?: string;
   pastSessions?: any[];
   quizAttempts?: any[];
   snapshots?: any[];
@@ -21,14 +37,21 @@ interface UseCurriculumBlindspotParams {
 
 export function useCurriculumBlindspot({
   studentGrade = 12,
+  studentBoard = "CBSE",
   pastSessions = [],
   quizAttempts = [],
   snapshots = []
 }: UseCurriculumBlindspotParams) {
-  const [selectedBoard, setSelectedBoard] = useState<BoardType>("CBSE");
-  const [selectedGrade, setSelectedGrade] = useState<number>(
-    typeof studentGrade === "number" ? studentGrade : 12
-  );
+  const [selectedBoard, setSelectedBoard] = useState<BoardType>(() => normalizeBoard(studentBoard));
+  const [selectedGrade, setSelectedGrade] = useState<number>(() => normalizeGrade(studentGrade));
+
+  useEffect(() => {
+    setSelectedBoard(normalizeBoard(studentBoard));
+  }, [studentBoard]);
+
+  useEffect(() => {
+    setSelectedGrade(normalizeGrade(studentGrade));
+  }, [studentGrade]);
   const [selectedSubject, setSelectedSubject] = useState<string>("all");
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<StatusFilterType>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");

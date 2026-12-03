@@ -35,12 +35,11 @@ export const MacroPerformanceView: React.FC<MacroPerformanceViewProps> = ({
   const [activeDimensionIndex, setActiveDimensionIndex] = useState<number>(0);
 
   return (
-    <div className="space-y-4 text-left">
+    <div className="space-y-2.5 sm:space-y-3.5 text-left">
       {dashboardStats?.isCrossSubjectFallback && (
-        <div className="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-medium">
-          {isEnglish
-            ? `No ${subject} quizzes recorded yet — showing combined telemetry from your other subjects.`
-            : `${subject} me abhi koi quiz record nahi hai — baaki subjects ka combined telemetry dikhaya ja raha hai.`}
+        <div className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-[10.5px] font-bold inline-flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+          <span>{isEnglish ? `All Subjects · No ${subject} Data` : `सभी विषय · ${subject} डेटा नहीं`}</span>
         </div>
       )}
 
@@ -53,7 +52,7 @@ export const MacroPerformanceView: React.FC<MacroPerformanceViewProps> = ({
       />
 
       {/* Cognitive Radar & Stamina Milestones */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5 sm:gap-4">
         {/* TILE 1: Radar Chart (Cognitive Mastery Dimensions) - Spans 2 columns */}
         <MacroRadarChartTile
           dashboardStats={dashboardStats}
@@ -76,7 +75,7 @@ export const MacroPerformanceView: React.FC<MacroPerformanceViewProps> = ({
       <PerformanceTrendTimelineTile dashboardStats={dashboardStats} />
 
       {/* TILE 4: Conceptual Strengths & TILE 5: Priority Growth Areas */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4">
         <StrengthsAndGrowthTiles dashboardStats={dashboardStats} />
       </div>
 

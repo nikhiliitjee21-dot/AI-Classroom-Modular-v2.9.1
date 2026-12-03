@@ -17,6 +17,7 @@ export type { CurriculumBlindspotTrackerProps };
 
 export const CurriculumBlindspotTracker: React.FC<CurriculumBlindspotTrackerProps> = ({
   studentGrade = 12,
+  studentBoard = "CBSE",
   pastSessions = [],
   quizAttempts = [],
   snapshots = [],
@@ -29,9 +30,7 @@ export const CurriculumBlindspotTracker: React.FC<CurriculumBlindspotTrackerProp
 
   const {
     selectedBoard,
-    setSelectedBoard,
     selectedGrade,
-    setSelectedGrade,
     selectedSubject,
     setSelectedSubject,
     selectedStatusFilter,
@@ -44,6 +43,7 @@ export const CurriculumBlindspotTracker: React.FC<CurriculumBlindspotTrackerProp
     topYieldBlindspot,
   } = useCurriculumBlindspot({
     studentGrade,
+    studentBoard,
     pastSessions,
     quizAttempts,
     snapshots,
@@ -74,9 +74,7 @@ export const CurriculumBlindspotTracker: React.FC<CurriculumBlindspotTrackerProp
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         selectedBoard={selectedBoard}
-        setSelectedBoard={setSelectedBoard}
         selectedGrade={selectedGrade}
-        setSelectedGrade={setSelectedGrade}
         selectedSubject={selectedSubject}
         setSelectedSubject={setSelectedSubject}
         selectedStatusFilter={selectedStatusFilter}

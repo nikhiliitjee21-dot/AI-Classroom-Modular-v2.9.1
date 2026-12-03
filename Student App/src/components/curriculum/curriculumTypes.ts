@@ -68,6 +68,7 @@ export type StatusFilterType = "all" | "blindspot" | "review" | "mastered";
 export interface CurriculumBlindspotTrackerProps {
   studentName?: string;
   studentGrade?: string | number;
+  studentBoard?: string;
   pastSessions?: any[];
   quizAttempts?: any[];
   snapshots?: any[];
