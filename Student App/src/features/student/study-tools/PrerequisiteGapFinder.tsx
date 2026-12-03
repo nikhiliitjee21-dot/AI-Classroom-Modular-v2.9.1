@@ -1,10 +1,9 @@
 /**
  * PrerequisiteGapFinder.tsx
- * Thin Core Orchestrator for Multi-Year Cognitive Prerequisite Gap Finder (< 100 LOC).
- * Coordinates usePrerequisiteDiagnosis hook with decoupled visual components.
- * Domain: Student Study Tools
+ * Thin Core Orchestrator for Multi-Year Cognitive Prerequisite Gap Finder.
+ * Mobile uses a 2-tab segmented shell (Pipeline | Chains); desktop renders both.
  */
-import React from "react";
+import React, { useState } from "react";
 import {
   PrerequisiteGapFinderProps,
   PrerequisiteNode,
@@ -19,8 +18,6 @@ import { PrerequisiteNodeModal } from "../../../components/prerequisites/Prerequ
 export type { PrerequisiteGapFinderProps, PrerequisiteNode, ConceptDependencyChain };
 
 export const PrerequisiteGapFinder: React.FC<PrerequisiteGapFinderProps> = ({
-  studentName = "Student",
-  studentGrade = 12,
   pastSessions = [],
   quizAttempts = [],
   snapshots = [],
@@ -30,6 +27,7 @@ export const PrerequisiteGapFinder: React.FC<PrerequisiteGapFinderProps> = ({
   onEnterClassroom,
 }) => {
   const isEng = isEnglish ?? (mediumOfLearning === "English");
+  const [mobileTab, setMobileTab] = useState<"pipeline" | "chains">("pipeline");
 
   const {
     selectedSubject,
@@ -49,9 +47,13 @@ export const PrerequisiteGapFinder: React.FC<PrerequisiteGapFinderProps> = ({
     totalQuestionsTested,
   } = usePrerequisiteDiagnosis({ pastSessions, quizAttempts, snapshots });
 
+  const handleSelectChainMobile = (id: string) => {
+    setSelectedChainId(id);
+    setMobileTab("pipeline");
+  };
+
   return (
-    <div className="space-y-3 animate-fade-in text-left w-full max-w-full overflow-hidden">
-      {/* Hero Header with Metrics */}
+    <div className="space-y-2.5 sm:space-y-4 animate-fade-in text-left w-full max-w-full overflow-hidden">
       <PrerequisiteHeroHeader
         isEng={isEng}
         totalBrokenLinks={totalBrokenLinks}
@@ -61,30 +63,80 @@ export const PrerequisiteGapFinder: React.FC<PrerequisiteGapFinderProps> = ({
         totalQuestionsTested={totalQuestionsTested}
       />
 
-      {/* Subject Filter & Chain Selection Carousel */}
-      <PrerequisiteChainSelector
-        isEng={isEng}
-        selectedSubject={selectedSubject}
-        onSelectSubject={setSelectedSubject}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        filteredChains={filteredChains}
-        selectedChainId={selectedChainId}
-        onSelectChainId={setSelectedChainId}
-      />
+      {/* Mobile Zero-Scroll 2-Tab Shell */}
+      <div className="lg:hidden space-y-2.5">
+        <div className="grid grid-cols-2 gap-1 bg-white border border-slate-200/80 p-1 rounded-xl shadow-2xs">
+          <button
+            type="button"
+            onClick={() => setMobileTab("pipeline")}
+            className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              mobileTab === "pipeline"
+                ? "bg-[#796AEF] text-white shadow-2xs"
+                : "text-slate-600 hover:bg-slate-50"
+            }`}
+          >
+            {isEng ? "Pipeline" : "पाइपलाइन"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab("chains")}
+            className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              mobileTab === "chains"
+                ? "bg-[#796AEF] text-white shadow-2xs"
+                : "text-slate-600 hover:bg-slate-50"
+            }`}
+          >
+            {isEng ? `Chains (${filteredChains.length})` : `चेन्स (${filteredChains.length})`}
+          </button>
+        </div>
 
-      {/* Visual DAG Upstream Dependency Pipeline */}
-      {activeChain && (
-        <PrerequisiteDagPipeline
-          activeChain={activeChain}
+        {mobileTab === "chains" ? (
+          <PrerequisiteChainSelector
+            isEng={isEng}
+            selectedSubject={selectedSubject}
+            onSelectSubject={setSelectedSubject}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            filteredChains={filteredChains}
+            selectedChainId={selectedChainId}
+            onSelectChainId={handleSelectChainMobile}
+          />
+        ) : (
+          activeChain && (
+            <PrerequisiteDagPipeline
+              activeChain={activeChain}
+              isEng={isEng}
+              onSelectNode={setActiveDiagnosticModalNode}
+              onDiscussWithCherry={onDiscussWithCherry}
+              onEnterClassroom={onEnterClassroom}
+            />
+          )
+        )}
+      </div>
+
+      {/* Desktop Full Layout */}
+      <div className="hidden lg:block space-y-4">
+        <PrerequisiteChainSelector
           isEng={isEng}
-          onSelectNode={setActiveDiagnosticModalNode}
-          onDiscussWithCherry={onDiscussWithCherry}
-          onEnterClassroom={onEnterClassroom}
+          selectedSubject={selectedSubject}
+          onSelectSubject={setSelectedSubject}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          filteredChains={filteredChains}
+          selectedChainId={selectedChainId}
+          onSelectChainId={setSelectedChainId}
         />
-      )}
+        {activeChain && (
+          <PrerequisiteDagPipeline
+            activeChain={activeChain}
+            isEng={isEng}
+            onSelectNode={setActiveDiagnosticModalNode}
+            onDiscussWithCherry={onDiscussWithCherry}
+            onEnterClassroom={onEnterClassroom}
+          />
+        )}
+      </div>
 
-      {/* Deep Diagnostic Modal */}
       <PrerequisiteNodeModal
         node={activeDiagnosticModalNode}
         onClose={() => setActiveDiagnosticModalNode(null)}

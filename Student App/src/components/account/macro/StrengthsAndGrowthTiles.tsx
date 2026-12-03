@@ -52,11 +52,11 @@ export const StrengthsAndGrowthTiles: React.FC<StrengthsAndGrowthTilesProps> = (
           {isStrength ? "No strengths logged yet" : "No focus areas detected"}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+        <div className="flex sm:grid sm:grid-cols-2 gap-1.5 overflow-x-auto snap-x pb-1 sm:pb-0 scrollbar-none">
           {items.slice(0, 4).map((item: any, idx: number) => (
             <div
               key={idx}
-              className={`px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 ${
+              className={`min-w-[195px] sm:min-w-0 shrink-0 snap-start px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 ${
                 isStrength ? "bg-emerald-50/50" : "bg-amber-50/50"
               }`}
             >

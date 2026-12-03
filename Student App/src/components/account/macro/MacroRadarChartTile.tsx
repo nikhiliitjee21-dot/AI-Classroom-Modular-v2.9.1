@@ -210,8 +210,8 @@ export const MacroRadarChartTile: React.FC<MacroRadarChartTileProps> = ({
           </div>
         </div>
 
-        {/* Compact Tappable 5-Pillar Grid */}
-        <div className="w-full md:w-56 grid grid-cols-2 md:grid-cols-1 gap-1.5 content-center">
+        {/* Horizontal Snap Strip on Mobile, Vertical Stack on Desktop */}
+        <div className="w-full md:w-56 flex md:grid md:grid-cols-1 gap-1.5 overflow-x-auto snap-x pb-1 md:pb-0 scrollbar-none content-center">
           {keys.map((k, idx) => {
             const isSelected = activeDimensionIndex === idx;
             return (
@@ -219,9 +219,7 @@ export const MacroRadarChartTile: React.FC<MacroRadarChartTileProps> = ({
                 key={idx}
                 type="button"
                 onClick={() => setActiveDimensionIndex(idx)}
-                className={`px-2.5 py-2 rounded-xl flex items-center justify-between gap-1.5 text-xs transition-all cursor-pointer active:scale-[0.98] ${
-                  idx === 4 ? "col-span-2 md:col-span-1" : ""
-                } ${
+                className={`min-w-[128px] md:min-w-0 shrink-0 snap-start px-2.5 py-2 rounded-xl flex items-center justify-between gap-1.5 text-xs transition-all cursor-pointer active:scale-[0.98] ${
                   isSelected
                     ? "bg-indigo-50 text-[#796AEF] ring-1 ring-[#796AEF]/30 font-bold"
                     : "bg-slate-50/80 text-slate-700 hover:bg-slate-100 font-semibold"

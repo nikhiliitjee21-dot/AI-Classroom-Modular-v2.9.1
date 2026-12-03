@@ -18,51 +18,37 @@ export const EbbinghausCurveVisualizer: React.FC<EbbinghausCurveVisualizerProps>
   const criticalCount = retentionEngineData?.criticalCount || 0;
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-xs space-y-3.5 text-left">
-      {/* 1. Header Bar */}
-      <div className="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-slate-100">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0">
-            <TrendingUp className="w-4 h-4 text-[#796AEF]" />
-          </div>
-          <div>
-            <h4 className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight font-sans">
-              Forgetting Curve & Spaced Reinforcement
-            </h4>
-            <p className="text-[10px] sm:text-[10.5px] text-slate-400 font-medium">
-              Ebbinghaus decay trajectory vs active flashcard resets
-            </p>
-          </div>
+    <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-2.5 text-left">
+      {/* Compact Header */}
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+        <div className="flex items-center gap-2 min-w-0">
+          <TrendingUp className="w-4 h-4 text-[#796AEF] shrink-0" />
+          <h4 className="text-sm font-black text-slate-900 tracking-tight truncate">
+            Forgetting Curve
+          </h4>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <span className="text-[10px] font-mono font-bold text-[#796AEF] bg-[#796AEF]/10 border border-[#796AEF]/25 px-2.5 py-1 rounded-full shadow-2xs">
-            🧠 Leitner Intervals Active
-          </span>
-        </div>
+        <span className="text-[10px] font-mono font-bold text-[#796AEF] bg-[#796AEF]/10 border border-[#796AEF]/20 px-2 py-0.5 rounded-full shrink-0">
+          5-Stage Reset
+        </span>
       </div>
 
-      {/* 2. Interactive SVG Visualizer */}
-      <div className="bg-slate-50/80 border border-slate-200/70 rounded-xl p-3 sm:p-4 text-slate-900 relative overflow-hidden">
+      {/* Interactive SVG Visualizer */}
+      <div className="bg-slate-50/80 border border-slate-200/70 rounded-xl p-3 text-slate-900 relative overflow-hidden">
         {/* Legend Chips */}
-        <div className="flex flex-wrap items-center justify-between mb-3 text-[11px] font-mono gap-2">
-          <div className="flex items-center gap-3">
-            <span className="text-rose-600 font-bold flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
-              <span>Without Review (Decay)</span>
-            </span>
-            <span className="text-emerald-700 font-bold flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
-              <span>With Spaced Review (100% Reset)</span>
-            </span>
-          </div>
-          <span className="text-slate-400 text-[10px] hidden sm:inline font-sans">
-            5-Stage Memory Consolidation
+        <div className="flex items-center gap-3 mb-2 text-[10.5px] font-mono">
+          <span className="text-rose-600 font-bold flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
+            <span>Decay</span>
+          </span>
+          <span className="text-emerald-700 font-bold flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+            <span>Spaced Reset</span>
           </span>
         </div>
 
         {/* Responsive SVG Chart */}
-        <div className="w-full h-44 sm:h-48 relative">
+        <div className="w-full h-32 sm:h-40 relative">
           <svg
             className="w-full h-full overflow-visible select-none"
             viewBox="0 0 500 150"
@@ -180,17 +166,17 @@ export const EbbinghausCurveVisualizer: React.FC<EbbinghausCurveVisualizerProps>
           </svg>
         </div>
 
-        {/* 3. Footer Summary Pill */}
-        <div className="mt-2 text-xs font-mono flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5">
+        {/* Compact Summary Row */}
+        <div className="mt-2 text-[11px] font-mono flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2">
           <div className="flex items-center gap-1.5 text-slate-600">
             <Sparkles className="w-3.5 h-3.5 text-[#796AEF]" />
-            <span>Average Topic Retention:</span>
+            <span>Avg:</span>
             <strong className="text-slate-900 font-bold">{avgRetention}%</strong>
           </div>
 
-          <div className="flex items-center gap-1 text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200/70">
-            <span>⚡ {criticalCount} Topics Need Flashcard Review Today</span>
-          </div>
+          <span className="text-[10.5px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200/70">
+            {criticalCount} Due Today
+          </span>
         </div>
       </div>
     </div>

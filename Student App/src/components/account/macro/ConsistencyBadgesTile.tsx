@@ -68,21 +68,21 @@ export const ConsistencyBadgesTile: React.FC<ConsistencyBadgesTileProps> = ({
         </div>
       </div>
 
-      {/* Compact Badges Row */}
+      {/* Compact Horizontal Snap Badges Row */}
       {(pastSessions?.length > 0 || snapshots?.length > 0 || quizAttempts?.length > 0) && (
-        <div className="flex gap-1.5 flex-wrap pt-0.5">
+        <div className="flex gap-1.5 overflow-x-auto snap-x pb-0.5 scrollbar-none pt-0.5">
           {pastSessions?.length > 0 && (
-            <span className="bg-emerald-50 text-emerald-700 rounded-full px-2 py-0.5 text-[10px] font-bold">
+            <span className="bg-emerald-50 text-emerald-700 rounded-full px-2.5 py-0.5 text-[10px] font-bold shrink-0 snap-start">
               🌿 Pioneer
             </span>
           )}
           {snapshots?.length > 0 && (
-            <span className="bg-indigo-50 text-[#796AEF] rounded-full px-2 py-0.5 text-[10px] font-bold">
+            <span className="bg-indigo-50 text-[#796AEF] rounded-full px-2.5 py-0.5 text-[10px] font-bold shrink-0 snap-start">
               📸 Archivist
             </span>
           )}
           {quizAttempts?.length > 0 && (
-            <span className="bg-amber-50 text-amber-700 rounded-full px-2 py-0.5 text-[10px] font-bold">
+            <span className="bg-amber-50 text-amber-700 rounded-full px-2.5 py-0.5 text-[10px] font-bold shrink-0 snap-start">
               📝 Conqueror
             </span>
           )}

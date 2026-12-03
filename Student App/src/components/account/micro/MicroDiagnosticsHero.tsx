@@ -1,9 +1,9 @@
 /**
  * MicroDiagnosticsHero.tsx
- * Ultra-clean Hero Banner & 4 Executive Summary Metric Cards for Micro-Diagnostics.
+ * Compact, single-row 4-metric hero card for Micro-Diagnostics.
  */
 import React from "react";
-import { Crosshair, AlertTriangle, Layers, Activity, Clock } from "lucide-react";
+import { Crosshair } from "lucide-react";
 import { MicroDiagnosticsData } from "./microTypes";
 
 interface MicroDiagnosticsHeroProps {
@@ -26,9 +26,8 @@ export const MicroDiagnosticsHero: React.FC<MicroDiagnosticsHeroProps> = ({
     : `Class ${grade}`;
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 text-slate-900 shadow-2xs space-y-3.5 text-left">
-      {/* Minimal Header */}
-      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+    <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 text-slate-900 shadow-2xs space-y-2.5 text-left">
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <Crosshair className="w-4 h-4 text-[#796AEF] shrink-0" />
           <h3 className="text-sm font-black text-slate-900 tracking-tight truncate">
@@ -40,77 +39,40 @@ export const MicroDiagnosticsHero: React.FC<MicroDiagnosticsHeroProps> = ({
         </span>
       </div>
 
-      {/* 2. 4 Summary Metric Chips: 2x2 on Mobile, 4x1 on Desktop */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-        {/* Card 1: Total Topics */}
-        <div className="bg-slate-50/80 border border-slate-200/70 rounded-xl p-2.5 sm:p-3 text-left flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">
-              Scope
-            </span>
-            <Layers className="w-3.5 h-3.5 text-slate-400" />
-          </div>
-          <div className="my-1">
-            <span className="text-xl sm:text-2xl font-black text-slate-900 font-sans tracking-tight">
-              {totalTopics}
-            </span>
-          </div>
-          <span className="text-[10px] text-slate-500 font-medium truncate">
-            Sub-topics
+      <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+        <div className="bg-slate-50/80 rounded-xl py-2 px-1 text-center">
+          <span className="text-sm sm:text-base font-black text-slate-900 font-mono block">
+            {totalTopics}
+          </span>
+          <span className="text-[9.5px] text-slate-500 font-bold uppercase block truncate">
+            Topics
           </span>
         </div>
 
-        {/* Card 2: Critical Gaps */}
-        <div className="bg-rose-50/50 border border-rose-200/70 rounded-xl p-2.5 sm:p-3 text-left flex flex-col justify-between">
-          <div className="flex items-center justify-between text-rose-500">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600">
-              Critical Gaps
-            </span>
-            <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
-          </div>
-          <div className="my-1">
-            <span className="text-xl sm:text-2xl font-black text-rose-600 font-sans tracking-tight">
-              {criticalCount}
-            </span>
-          </div>
-          <span className="text-[10px] text-rose-600/90 font-medium truncate">
-            &lt;60% · High Priority
+        <div className="bg-rose-50/60 rounded-xl py-2 px-1 text-center">
+          <span className="text-sm sm:text-base font-black text-rose-600 font-mono block">
+            {criticalCount}
+          </span>
+          <span className="text-[9.5px] text-rose-600 font-bold uppercase block truncate">
+            Critical
           </span>
         </div>
 
-        {/* Card 3: In Progress */}
-        <div className="bg-amber-50/50 border border-amber-200/70 rounded-xl p-2.5 sm:p-3 text-left flex flex-col justify-between">
-          <div className="flex items-center justify-between text-amber-500">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
-              In Progress
-            </span>
-            <Activity className="w-3.5 h-3.5 text-amber-600" />
-          </div>
-          <div className="my-1">
-            <span className="text-xl sm:text-2xl font-black text-amber-700 font-sans tracking-tight">
-              {inProgressCount}
-            </span>
-          </div>
-          <span className="text-[10px] text-amber-700/90 font-medium truncate">
-            60–84% · Practicing
+        <div className="bg-amber-50/60 rounded-xl py-2 px-1 text-center">
+          <span className="text-sm sm:text-base font-black text-amber-700 font-mono block">
+            {inProgressCount}
+          </span>
+          <span className="text-[9.5px] text-amber-700 font-bold uppercase block truncate">
+            Active
           </span>
         </div>
 
-        {/* Card 4: Avg Latency */}
-        <div className="bg-[#796AEF]/5 border border-[#796AEF]/20 rounded-xl p-2.5 sm:p-3 text-left flex flex-col justify-between">
-          <div className="flex items-center justify-between text-[#796AEF]">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#796AEF]">
-              Avg Pacing
-            </span>
-            <Clock className="w-3.5 h-3.5 text-[#796AEF]" />
-          </div>
-          <div className="my-1">
-            <span className="text-xl sm:text-2xl font-black text-[#796AEF] font-sans tracking-tight">
-              {latency}s
-            </span>
-          </div>
-          <span className="text-[10px] text-[#796AEF]/90 font-medium truncate">
-            Per Question · Health
+        <div className="bg-indigo-50/60 rounded-xl py-2 px-1 text-center">
+          <span className="text-sm sm:text-base font-black text-[#796AEF] font-mono block">
+            {latency > 0 ? `${latency}s` : "--"}
+          </span>
+          <span className="text-[9.5px] text-indigo-700 font-bold uppercase block truncate">
+            Pace
           </span>
         </div>
       </div>

@@ -77,7 +77,7 @@ export const MistakeClassificationMatrix: React.FC<MistakeClassificationMatrixPr
   return (
     <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-xs space-y-3 text-left">
       {/* Header Bar */}
-      <div className="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-slate-100">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
         <div className="flex items-center gap-2">
           <Crosshair className="w-4 h-4 text-[#796AEF] shrink-0" />
           <h4 className="text-sm font-black text-slate-900 tracking-tight">
@@ -85,24 +85,20 @@ export const MistakeClassificationMatrix: React.FC<MistakeClassificationMatrixPr
           </h4>
         </div>
 
-        {microMistakeFilter !== "all" ? (
+        {microMistakeFilter !== "all" && (
           <button
             type="button"
             onClick={() => setMicroMistakeFilter("all")}
-            className="text-[11px] font-bold text-[#796AEF] bg-[#796AEF]/10 hover:bg-[#796AEF]/20 px-2.5 py-1 rounded-xl border border-[#796AEF]/25 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs min-h-[34px] active:scale-[0.98]"
+            className="text-[11px] font-bold text-[#796AEF] bg-[#796AEF]/10 hover:bg-[#796AEF]/20 px-2.5 py-1 rounded-xl border border-[#796AEF]/25 transition-all flex items-center gap-1 cursor-pointer min-h-[30px]"
           >
-            <X className="w-3.5 h-3.5" />
-            <span>Clear Filter</span>
+            <X className="w-3 h-3" />
+            <span>Reset</span>
           </button>
-        ) : (
-          <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-600 border border-slate-200/70 px-2 py-0.5 rounded-full">
-            4 Archetypes
-          </span>
         )}
       </div>
 
-      {/* 4 Sleek Archetype Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+      {/* Horizontal Snap Strip on Mobile, Grid on Desktop */}
+      <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-2 overflow-x-auto snap-x pb-1 sm:pb-0 scrollbar-none">
         {ARCHETYPES.map((arch) => {
           const data = microDiagnosticsData?.mistakeDistribution?.[arch.id];
           const isActive = microMistakeFilter === arch.id;
@@ -112,17 +108,16 @@ export const MistakeClassificationMatrix: React.FC<MistakeClassificationMatrixPr
               key={arch.id}
               type="button"
               onClick={() => toggleMistakeFilter(arch.id)}
-              className={`p-3 rounded-xl border transition-all text-left flex flex-col justify-between min-h-[96px] cursor-pointer active:scale-[0.98] ${
+              className={`min-w-[160px] sm:min-w-0 shrink-0 snap-start p-3 rounded-xl border transition-all text-left flex flex-col justify-between gap-2 cursor-pointer active:scale-[0.98] ${
                 isActive
                   ? arch.activeBorder
-                  : "bg-white hover:bg-slate-50/80 border-slate-200/80 hover:border-slate-300 shadow-2xs"
+                  : "bg-slate-50/50 hover:bg-slate-50 border-slate-200/80"
               }`}
             >
-              {/* Top Row: Icon + Label + Percent Badge */}
-              <div className="flex items-center justify-between gap-1 w-full">
+              <div className="flex items-center justify-between gap-1.5 w-full">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span className="text-sm shrink-0">{arch.icon}</span>
-                  <span className="text-xs font-bold text-slate-900 tracking-tight truncate">
+                  <span className="text-xs font-bold text-slate-900 truncate">
                     {arch.label}
                   </span>
                 </div>
@@ -133,25 +128,16 @@ export const MistakeClassificationMatrix: React.FC<MistakeClassificationMatrixPr
                 </span>
               </div>
 
-              {/* Progress Bar */}
-              <div className="my-2 w-full bg-slate-100 h-1.5 rounded-full overflow-hidden border border-slate-200/50">
+              <div className="w-full bg-slate-200/70 h-1.5 rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${arch.barColor}`}
                   style={{ width: `${Math.min(100, Math.max(5, data?.percent || 0))}%` }}
                 />
               </div>
 
-              {/* Bottom Row: Remedy + Filter indicator */}
-              <div className="flex items-center justify-between text-[10px] font-medium w-full">
-                <span className="text-slate-500 font-semibold truncate">
-                  {arch.remedy}
-                </span>
-                {isActive && (
-                  <span className="text-[9.5px] font-bold text-[#796AEF] shrink-0 font-mono">
-                    ● Filtered
-                  </span>
-                )}
-              </div>
+              <span className="text-[10px] text-slate-500 font-semibold truncate block w-full">
+                {arch.remedy}
+              </span>
             </button>
           );
         })}

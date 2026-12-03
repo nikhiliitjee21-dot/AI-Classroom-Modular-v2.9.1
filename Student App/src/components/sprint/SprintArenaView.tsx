@@ -3,7 +3,7 @@
  * Interactive Live Speed Sprint Arena: Stopwatch, question prompt,
  * options grid, speed evaluation, and delegated shortcut deconstruction.
  */
-import React from "react";
+import React, { useState } from "react";
 import katex from "katex";
 import { Clock, Zap, ArrowRight } from "lucide-react";
 import { ExamPacingProfile, SpeedQuestion } from "./sprintTypes";
@@ -67,21 +67,55 @@ export const SprintArenaView: React.FC<SprintArenaViewProps> = ({
     }
   };
 
+  const [mobileTab, setMobileTab] = useState<"arena" | "tracks">("arena");
   const isOvertime = elapsedSeconds > activeQuestion.idealSeconds;
   const isNearOvertime = !isOvertime && elapsedSeconds > activeQuestion.idealSeconds * 0.75;
 
-  return (
-    <div className="space-y-3 text-left">
-      {/* Module Selector Strip */}
-      <SprintTrackSelector
-        isEng={isEng}
-        selectedModuleId={selectedModuleId}
-        handleSelectModule={handleSelectModule}
-        activeProfile={activeProfile}
-      />
+  const handleSelectTrackMobile = (id: string) => {
+    handleSelectModule(id);
+    setMobileTab("arena");
+  };
 
-      {/* Interactive Live Speed Sprint Arena Card */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-2xs space-y-3.5">
+  return (
+    <div className="space-y-2.5 sm:space-y-3.5 text-left">
+      {/* Mobile 2-Tab Shell (Arena | Tracks) */}
+      <div className="lg:hidden grid grid-cols-2 gap-1 bg-white border border-slate-200/80 p-1 rounded-xl shadow-2xs">
+        <button
+          type="button"
+          onClick={() => setMobileTab("arena")}
+          className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            mobileTab === "arena"
+              ? "bg-[#796AEF] text-white shadow-2xs"
+              : "text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          {isEng ? "Arena" : "एरीना"}
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileTab("tracks")}
+          className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            mobileTab === "tracks"
+              ? "bg-[#796AEF] text-white shadow-2xs"
+              : "text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          {isEng ? `Tracks (${activeProfile.subject})` : `ट्रैक्स (${activeProfile.subject})`}
+        </button>
+      </div>
+
+      {/* Module Selector Strip (Mobile Tracks Tab OR Desktop) */}
+      <div className={mobileTab === "tracks" ? "block" : "hidden lg:block"}>
+        <SprintTrackSelector
+          isEng={isEng}
+          selectedModuleId={selectedModuleId}
+          handleSelectModule={handleSelectTrackMobile}
+          activeProfile={activeProfile}
+        />
+      </div>
+
+      {/* Interactive Live Speed Sprint Arena Card (Mobile Arena Tab OR Desktop) */}
+      <div className={`${mobileTab === "arena" ? "block" : "hidden lg:block"} bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-2xs space-y-3.5`}>
         {/* Arena Header: Progress & Active Stopwatch */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
           <div className="space-y-1 w-full sm:flex-1 min-w-0">
@@ -230,7 +264,7 @@ export const SprintArenaView: React.FC<SprintArenaViewProps> = ({
               }`}
             >
               <Zap className="w-3.5 h-3.5 text-white" />
-              <span>{isEng ? "Lock Answer & Record Time" : "उत्तर लॉक करें"}</span>
+              <span>{isEng ? "Lock Answer" : "उत्तर लॉक करें"}</span>
             </button>
           </div>
         )}

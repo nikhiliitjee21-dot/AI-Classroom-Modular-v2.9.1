@@ -1,7 +1,7 @@
 /**
  * MacroPerformanceView.tsx
- * Thin Core Orchestrator for Macro Performance Analytics (< 100 LOC).
- * Composes decoupled executive snapshot, cognitive radar, badges, trends, and weekly study planner.
+ * Thin Core Orchestrator for Macro Performance Analytics.
+ * Mobile uses a zero-scroll 4-tab segmented shell; desktop renders the full bento grid.
  */
 import React, { useState } from "react";
 import {
@@ -11,19 +11,19 @@ import {
   ConsistencyBadgesTile,
   PerformanceTrendTimelineTile,
   StrengthsAndGrowthTiles,
-  BoardReadinessEstimatorTile
+  BoardReadinessEstimatorTile,
 } from "./macro";
 
 export type { MacroPerformanceViewProps };
+
+type MacroMobileTab = "skills" | "trend" | "activity" | "insights";
 
 export const MacroPerformanceView: React.FC<MacroPerformanceViewProps> = ({
   dashboardStats,
   subject,
   grade,
   board = "CBSE",
-  studentName,
   isEnglish = false,
-  t = (k: string) => k,
   pastSessions = [],
   snapshots = [],
   quizAttempts = [],
@@ -33,6 +33,14 @@ export const MacroPerformanceView: React.FC<MacroPerformanceViewProps> = ({
   onOpenKiaraVoice,
 }) => {
   const [activeDimensionIndex, setActiveDimensionIndex] = useState<number>(0);
+  const [mobileTab, setMobileTab] = useState<MacroMobileTab>("skills");
+
+  const mobileTabs: { id: MacroMobileTab; label: string }[] = [
+    { id: "skills", label: isEnglish ? "Skills" : "कौशल" },
+    { id: "trend", label: isEnglish ? "Trend" : "ट्रेंड" },
+    { id: "activity", label: isEnglish ? "Activity" : "गतिविधि" },
+    { id: "insights", label: isEnglish ? "Standing" : "रैंक" },
+  ];
 
   return (
     <div className="space-y-2.5 sm:space-y-3.5 text-left">
@@ -43,7 +51,7 @@ export const MacroPerformanceView: React.FC<MacroPerformanceViewProps> = ({
         </div>
       )}
 
-      {/* Executive Student Snapshot Card - 1-Glance Overview */}
+      {/* Executive Student Snapshot Card - 1-Glance Hero */}
       <ExecutiveStudentSnapshot
         dashboardStats={dashboardStats}
         isEnglish={isEnglish}
@@ -51,42 +59,94 @@ export const MacroPerformanceView: React.FC<MacroPerformanceViewProps> = ({
         onOpenKiaraVoice={onOpenKiaraVoice}
       />
 
-      {/* Cognitive Radar & Stamina Milestones */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5 sm:gap-4">
-        {/* TILE 1: Radar Chart (Cognitive Mastery Dimensions) - Spans 2 columns */}
-        <MacroRadarChartTile
-          dashboardStats={dashboardStats}
-          activeDimensionIndex={activeDimensionIndex}
-          setActiveDimensionIndex={setActiveDimensionIndex}
-          isEnglish={isEnglish}
-        />
+      {/* Mobile Zero-Scroll Segmented Tabs */}
+      <div className="lg:hidden space-y-2.5">
+        <div className="grid grid-cols-4 gap-1 bg-white border border-slate-200/80 p-1 rounded-xl shadow-2xs">
+          {mobileTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setMobileTab(tab.id)}
+              className={`min-h-[36px] px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer truncate ${
+                mobileTab === tab.id
+                  ? "bg-[#796AEF] text-white shadow-2xs"
+                  : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
-        {/* TILE 2: Consistency, Milestone & Badges Progress */}
-        <ConsistencyBadgesTile
-          dashboardStats={dashboardStats}
-          pastSessions={pastSessions}
-          snapshots={snapshots}
-          quizAttempts={quizAttempts}
-          masteredCards={masteredCards}
-        />
+        {mobileTab === "skills" && (
+          <MacroRadarChartTile
+            dashboardStats={dashboardStats}
+            activeDimensionIndex={activeDimensionIndex}
+            setActiveDimensionIndex={setActiveDimensionIndex}
+            isEnglish={isEnglish}
+          />
+        )}
+
+        {mobileTab === "trend" && (
+          <PerformanceTrendTimelineTile dashboardStats={dashboardStats} />
+        )}
+
+        {mobileTab === "activity" && (
+          <ConsistencyBadgesTile
+            dashboardStats={dashboardStats}
+            pastSessions={pastSessions}
+            snapshots={snapshots}
+            quizAttempts={quizAttempts}
+            masteredCards={masteredCards}
+          />
+        )}
+
+        {mobileTab === "insights" && (
+          <div className="space-y-2.5">
+            <StrengthsAndGrowthTiles dashboardStats={dashboardStats} />
+            <BoardReadinessEstimatorTile
+              dashboardStats={dashboardStats}
+              grade={grade}
+              board={board}
+              onOpenReportCard={onOpenReportCard}
+              onOpenKiaraVoice={onOpenKiaraVoice}
+            />
+          </div>
+        )}
       </div>
 
-      {/* TILE 3: Performance Trend & Accuracy Timeline (Full-Width) */}
-      <PerformanceTrendTimelineTile dashboardStats={dashboardStats} />
+      {/* Desktop Full Bento Grid */}
+      <div className="hidden lg:block space-y-4">
+        <div className="grid grid-cols-3 gap-4">
+          <MacroRadarChartTile
+            dashboardStats={dashboardStats}
+            activeDimensionIndex={activeDimensionIndex}
+            setActiveDimensionIndex={setActiveDimensionIndex}
+            isEnglish={isEnglish}
+          />
+          <ConsistencyBadgesTile
+            dashboardStats={dashboardStats}
+            pastSessions={pastSessions}
+            snapshots={snapshots}
+            quizAttempts={quizAttempts}
+            masteredCards={masteredCards}
+          />
+        </div>
 
-      {/* TILE 4: Conceptual Strengths & TILE 5: Priority Growth Areas */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4">
-        <StrengthsAndGrowthTiles dashboardStats={dashboardStats} />
+        <PerformanceTrendTimelineTile dashboardStats={dashboardStats} />
+
+        <div className="grid grid-cols-2 gap-4">
+          <StrengthsAndGrowthTiles dashboardStats={dashboardStats} />
+        </div>
+
+        <BoardReadinessEstimatorTile
+          dashboardStats={dashboardStats}
+          grade={grade}
+          board={board}
+          onOpenReportCard={onOpenReportCard}
+          onOpenKiaraVoice={onOpenKiaraVoice}
+        />
       </div>
-
-      {/* Board Exam Readiness Index & Projected Score Estimator */}
-      <BoardReadinessEstimatorTile
-        dashboardStats={dashboardStats}
-        grade={grade}
-        board={board}
-        onOpenReportCard={onOpenReportCard}
-        onOpenKiaraVoice={onOpenKiaraVoice}
-      />
     </div>
   );
 };

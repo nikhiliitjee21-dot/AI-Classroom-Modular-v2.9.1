@@ -29,36 +29,25 @@ export const FatigueAndPacingSection: React.FC<FatigueAndPacingSectionProps> = (
   onEnterClassroom,
 }) => {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 text-left">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 text-left">
       {/* Sub-Card 1: Mental Fatigue Degradation Curve (2 Cols) */}
-      <div className="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200/80 gap-2">
-          <div>
-            <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-indigo-50 text-[#796AEF] border border-indigo-100/90 flex items-center justify-center shrink-0 text-xs shadow-2xs">
-                <Activity className="w-3.5 h-3.5 text-[#796AEF]" />
-              </span>
-              <span>
-                {isEnglish
-                  ? "Session Stamina Curve"
-                  : "सत्र सहनशक्ति व थकान वक्र"}
-              </span>
+      <div className="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-3">
+        <div className="flex items-center justify-between pb-2 border-b border-slate-100 gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <Activity className="w-4 h-4 text-[#796AEF] shrink-0" />
+            <h4 className="text-sm font-black text-slate-900 tracking-tight truncate">
+              {isEnglish ? "Stamina Curve" : "थकान वक्र"}
             </h4>
-            <span className="text-[11px] text-slate-500 font-medium">
-              {isEnglish
-                ? "45-min concentration & accuracy progression"
-                : "45-मिनट सत्र में एकाग्रता व सटीकता प्रगति"}
-            </span>
           </div>
-          <span className="text-[10.5px] font-mono font-bold text-[#796AEF] bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200/80 shrink-0 self-start sm:self-auto shadow-2xs">
+          <span className="text-[10px] font-mono font-bold text-[#796AEF] bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200/70 shrink-0">
             {isEnglish
-              ? `🧠 Peak Focus: ${staminaAnalyticsData.optimalFocusMinutes || 25}m`
-              : `🧠 सर्वश्रेष्ठ एकाग्रता: ${staminaAnalyticsData.optimalFocusMinutes || 25}m`}
+              ? `Peak ${staminaAnalyticsData.optimalFocusMinutes || 25}m`
+              : `पीक ${staminaAnalyticsData.optimalFocusMinutes || 25}m`}
           </span>
         </div>
 
-        {/* Fatigue Timeline - Responsive 2x2 Grid (No Horizontal Swipe Rail) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+        {/* Fatigue Timeline - Horizontal Snap Strip on Mobile, 2x2 Grid on Desktop */}
+        <div className="flex sm:grid sm:grid-cols-2 gap-2 overflow-x-auto snap-x pb-1 sm:pb-0 scrollbar-none">
           {staminaAnalyticsData.sessionFatigueCurve.map((phase, pIdx) => {
             const isZoneOfGenius = pIdx === 1;
             const isDip = pIdx === 3;
@@ -66,7 +55,7 @@ export const FatigueAndPacingSection: React.FC<FatigueAndPacingSectionProps> = (
             return (
               <div
                 key={pIdx}
-                className={`p-3 rounded-xl border space-y-2 transition-all ${
+                className={`min-w-[215px] sm:min-w-0 shrink-0 snap-start p-3 rounded-xl border space-y-2 transition-all ${
                   isZoneOfGenius
                     ? "bg-emerald-50/70 border-emerald-300/90 shadow-2xs"
                     : isDip

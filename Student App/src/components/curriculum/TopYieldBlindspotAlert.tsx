@@ -1,6 +1,6 @@
 /**
  * TopYieldBlindspotAlert.tsx
- * High-priority action banner recommending the most impactful blindspot to eliminate next.
+ * Compact, minimum-text Priority 1 blindspot alert card.
  */
 import React from "react";
 import { AlertTriangle, Sparkles } from "lucide-react";
@@ -42,41 +42,34 @@ export const TopYieldBlindspotAlert: React.FC<TopYieldBlindspotAlertProps> = ({
   };
 
   return (
-    <div className="bg-white border-2 border-rose-200/90 rounded-2xl p-4 sm:p-5 text-slate-900 shadow-2xs space-y-3 relative overflow-hidden text-left">
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[10.5px] font-mono font-bold uppercase tracking-wider bg-rose-50 text-rose-800 px-2.5 py-1 rounded-lg border border-rose-200/90 flex items-center gap-1.5 shadow-2xs">
-            <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-            <span>{isEng ? "Priority 1 Blindspot" : "सर्वोच्च प्राथमिकता ब्लाइंडस्पॉट"}</span>
-          </span>
-          <span className="text-[10.5px] font-mono font-bold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 shadow-2xs">
-            {isEng
-              ? `+${chapter.boardWeightageMarks} Board Marks`
-              : `+${chapter.boardWeightageMarks} संभावित बोर्ड अंक`}
-          </span>
-        </div>
+    <div className="bg-white border border-rose-200/80 rounded-2xl p-3.5 sm:p-4 text-slate-900 shadow-2xs space-y-2.5 text-left">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[10px] font-mono font-bold uppercase tracking-wider bg-rose-50 text-rose-700 px-2 py-0.5 rounded-md border border-rose-200/80 inline-flex items-center gap-1">
+          <AlertTriangle className="w-3 h-3 shrink-0" />
+          <span>{isEng ? "Priority 1" : "प्राथमिकता 1"}</span>
+        </span>
+        <span className="text-[10px] font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/80">
+          +{chapter.boardWeightageMarks}M
+        </span>
       </div>
 
-      <div className="space-y-1.5">
-        <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
-          <span>{chapter.title}</span>
-          {!isEng && chapter.hindiTitle ? <span className="text-slate-500 font-normal"> ({chapter.hindiTitle})</span> : null}
-          <span className="text-[#796AEF] ml-1.5 font-bold">
-            • {subtopic.title}
-          </span>
+      <div className="space-y-1">
+        <h4 className="text-xs sm:text-sm font-black text-slate-900 leading-snug">
+          {!isEng && chapter.hindiTitle ? chapter.hindiTitle : chapter.title}{" "}
+          <span className="text-[#796AEF]">· {subtopic.title}</span>
         </h4>
-        <div className="p-2.5 bg-slate-50/80 border border-slate-200/70 rounded-xl text-xs text-slate-700 leading-relaxed font-sans">
+        <p className="text-[11px] text-slate-600 leading-snug line-clamp-2">
           {(isEng ? subtopic.coreTakeaway : subtopic.hindiCoreTakeaway) || subtopic.coreTakeaway}
-        </div>
+        </p>
       </div>
 
       <button
         type="button"
         onClick={handleLaunch}
-        className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#796AEF] hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-2xs cursor-pointer"
+        className="w-full min-h-[40px] px-4 py-2 rounded-xl bg-[#796AEF] hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
       >
-        <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
-        <span>{isEng ? "Eliminate Blindspot with Cherry 🚀" : "ब्लाइंडस्पॉट दूर करें 🚀"}</span>
+        <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+        <span>{isEng ? "Fix with Cherry" : "चेरी के साथ ठीक करें"}</span>
       </button>
     </div>
   );

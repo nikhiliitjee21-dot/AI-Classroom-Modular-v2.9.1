@@ -47,8 +47,8 @@ export const BoardReadinessEstimatorTile: React.FC<BoardReadinessEstimatorTilePr
       : "85%";
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5 text-left">
-      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+    <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-2.5 text-left">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
         <div className="flex items-center gap-2 min-w-0">
           <Award className="w-4 h-4 text-[#796AEF] shrink-0" />
           <h4 className="text-sm font-black text-slate-900 tracking-tight truncate">
