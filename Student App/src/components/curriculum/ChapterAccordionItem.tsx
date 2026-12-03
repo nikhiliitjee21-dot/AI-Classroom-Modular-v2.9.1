@@ -145,22 +145,28 @@ export const ChapterAccordionItem: React.FC<ChapterAccordionItemProps> = ({
 
       {/* Subtopics Accordion Content */}
       {isExpanded && (
-        <div className="px-3.5 sm:px-5 pb-4 pt-3 space-y-3 bg-slate-50/50 border-t border-slate-100">
-          <div className="text-[11px] font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1.5 font-bold">
-            <BookOpen className="w-3.5 h-3.5 text-[#796AEF]" />
-            <span>{isEng ? "Subtopic Blueprint & Board Exam Types" : "उप-विषय ब्लूप्रिंट व प्रश्न प्रकार"}</span>
+        <div className="px-3.5 sm:px-5 pb-3.5 pt-3 space-y-2.5 bg-slate-50/50 border-t border-slate-100">
+          <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 uppercase tracking-wider font-bold">
+            <span className="flex items-center gap-1.5">
+              <BookOpen className="w-3.5 h-3.5 text-[#796AEF]" />
+              <span>{isEng ? "Subtopics" : "उप-विषय"}</span>
+            </span>
+            <span className="text-[10px] text-slate-400 lg:hidden">
+              {isEng ? "Swipe →" : "स्वाइप →"}
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="flex lg:grid lg:grid-cols-3 gap-2.5 overflow-x-auto snap-x pb-1 lg:pb-0 scrollbar-none">
             {chapter.subtopics.map((sub) => (
-              <SubtopicCard
-                key={sub.id}
-                subtopic={sub}
-                chapter={chapter}
-                isEng={isEng}
-                onDiscussWithCherry={onDiscussWithCherry}
-                onEnterClassroom={onEnterClassroom}
-              />
+              <div key={sub.id} className="w-[86%] max-w-[275px] lg:w-auto lg:max-w-none shrink-0 snap-start flex">
+                <SubtopicCard
+                  subtopic={sub}
+                  chapter={chapter}
+                  isEng={isEng}
+                  onDiscussWithCherry={onDiscussWithCherry}
+                  onEnterClassroom={onEnterClassroom}
+                />
+              </div>
             ))}
           </div>
         </div>

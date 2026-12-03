@@ -62,7 +62,7 @@ export const SubtopicCard: React.FC<SubtopicCardProps> = ({
 
   return (
     <div
-      className={`p-3.5 sm:p-4 rounded-2xl border flex flex-col justify-between space-y-3 transition-all text-left ${
+      className={`w-full min-w-0 overflow-hidden p-3 sm:p-3.5 rounded-2xl border flex flex-col justify-between gap-2.5 transition-all text-left ${
         isMastered
           ? "bg-white border-emerald-300/80 shadow-2xs"
           : isBlindspot
@@ -71,10 +71,10 @@ export const SubtopicCard: React.FC<SubtopicCardProps> = ({
       }`}
     >
       {/* Subtopic Header */}
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-1.5">
+      <div className="space-y-1.5 min-w-0">
+        <div className="flex items-center justify-between gap-1.5 min-w-0">
           <span
-            className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md flex items-center gap-1 ${
+            className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md flex items-center gap-1 shrink-0 ${
               isMastered
                 ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                 : isBlindspot
@@ -84,82 +84,66 @@ export const SubtopicCard: React.FC<SubtopicCardProps> = ({
           >
             {isMastered ? (
               <>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>{isEng ? "Mastered ✓" : "सिद्ध ✓"}</span>
+                <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                <span>{isEng ? "Mastered" : "सिद्ध"}</span>
               </>
             ) : isBlindspot ? (
               <>
-                <CircleDashed className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                <span>{isEng ? "Blindspot!" : "छूटा हुआ!"}</span>
+                <CircleDashed className="w-3 h-3 text-rose-500 shrink-0" />
+                <span>{isEng ? "Blindspot" : "छूटा हुआ"}</span>
               </>
             ) : (
               <>
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                <span>{isEng ? "Review Due" : "दोहराएं"}</span>
+                <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" />
+                <span>{isEng ? "Review" : "दोहराएं"}</span>
               </>
             )}
           </span>
 
-          <span className="text-[10px] font-mono text-slate-500 font-bold">
+          <span className="text-[10px] font-mono text-slate-500 font-bold shrink-0 whitespace-nowrap">
             {subtopic.weightagePercent}% of Ch
           </span>
         </div>
 
-        <h5 className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
-          {subtopic.title}
+        <h5 className="text-xs sm:text-sm font-bold text-slate-900 leading-snug line-clamp-2 break-words">
+          {!isEng && subtopic.hindiTitle ? subtopic.hindiTitle : subtopic.title}
         </h5>
-        {!isEng && subtopic.hindiTitle && (
-          <p className="text-[11px] font-medium text-slate-500 leading-tight">
-            {subtopic.hindiTitle}
-          </p>
-        )}
 
-        <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-          <span className="text-[9.5px] font-mono text-[#796AEF] bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200/60 font-bold">
-            📋 {subtopic.examType}
+        <div className="flex items-center gap-1.5 flex-wrap pt-0.5 min-w-0">
+          <span className="text-[9.5px] font-mono text-[#796AEF] bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200/60 font-bold truncate max-w-full">
+            {subtopic.examType}
           </span>
           {typeof subtopic.accuracyPercent === "number" && (
             <span
-              className={`text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-md border ${
+              className={`text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-md border shrink-0 ${
                 subtopic.accuracyPercent >= 70
                   ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                   : "bg-rose-50 text-rose-800 border-rose-200"
               }`}
             >
               {subtopic.accuracyPercent}% Acc
-              {subtopic.questionsTestedCount ? ` (${subtopic.questionsTestedCount} Qs)` : ""}
-            </span>
-          )}
-          {subtopic.trapTags && subtopic.trapTags.length > 0 && (
-            <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 truncate max-w-[140px]">
-              ⚠️ {subtopic.trapTags[0]}
             </span>
           )}
         </div>
       </div>
 
       {/* Core Takeaway & Formula */}
-      <div className="space-y-1.5 text-[11px] text-slate-600 bg-slate-50/80 p-2.5 rounded-xl border border-slate-200/70">
+      <div className="space-y-1.5 text-[11px] text-slate-600 bg-slate-50/80 p-2.5 rounded-xl border border-slate-200/70 min-w-0 max-w-full overflow-hidden">
         {subtopic.keyFormula && (
-          <div className="p-2 bg-amber-50/90 text-amber-900 border border-amber-200/70 rounded-lg font-mono text-[10.5px] text-center overflow-x-auto shadow-2xs">
+          <div className="p-1.5 bg-amber-50/90 text-amber-900 border border-amber-200/70 rounded-lg font-mono text-[10.5px] text-center max-w-full overflow-x-auto shadow-2xs">
             {renderFormula(subtopic.keyFormula)}
           </div>
         )}
-        <p className="font-semibold text-slate-800 leading-snug">
-          {subtopic.coreTakeaway}
+        <p className="font-semibold text-slate-800 leading-snug line-clamp-2 break-words">
+          {(!isEng && subtopic.hindiCoreTakeaway) ? subtopic.hindiCoreTakeaway : subtopic.coreTakeaway}
         </p>
-        {!isEng && subtopic.hindiCoreTakeaway && (
-          <p className="font-normal text-slate-500 leading-snug text-[10.5px]">
-            {subtopic.hindiCoreTakeaway}
-          </p>
-        )}
       </div>
 
       {/* Launch Action */}
       <button
         type="button"
         onClick={handleAction}
-        className={`w-full min-h-[44px] py-2 px-3 rounded-xl font-mono text-[11px] font-bold uppercase transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs ${
+        className={`w-full min-h-[40px] py-2 px-3 rounded-xl font-mono text-[11px] font-bold uppercase transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs ${
           isBlindspot
             ? "bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200"
             : "bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200"
@@ -168,10 +152,10 @@ export const SubtopicCard: React.FC<SubtopicCardProps> = ({
         <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
         <span>
           {isBlindspot
-            ? (isEng ? "Solve Blindspot 🚀" : "हल करें 🚀")
+            ? (isEng ? "Solve Blindspot" : "हल करें")
             : isMastered
-            ? (isEng ? "Practice Advanced 🎯" : "अभ्यास करें 🎯")
-            : (isEng ? "Revise Subtopic ✨" : "दोहराएं ✨")}
+            ? (isEng ? "Practice" : "अभ्यास")
+            : (isEng ? "Revise" : "दोहराएं")}
         </span>
       </button>
     </div>

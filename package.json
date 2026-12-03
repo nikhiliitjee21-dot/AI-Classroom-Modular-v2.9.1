@@ -1,7 +1,7 @@
 {
   "name": "cherry-ai-classroom-modular",
   "private": true,
-  "version": "2.9.7",
+  "version": "2.9.8",
   "scripts": {
     "lint:all": "pnpm --dir backend lint && pnpm --dir student-app lint && pnpm --dir admin-dashboard lint",
     "build:all": "pnpm --dir backend build && pnpm --dir student-app build && pnpm --dir admin-dashboard build",

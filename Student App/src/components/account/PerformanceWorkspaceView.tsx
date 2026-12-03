@@ -1,5 +1,4 @@
 import React, { useEffect } from "react";
-import { HelpCircle } from "lucide-react";
 import { ANALYTICS_SUITE_TABS } from "./accountTypes";
 import { AnalyticsHubLandingView, useAnalyticsActiveModule } from "./analyticsNav";
 import { MacroPerformanceView } from "./MacroPerformanceView";
@@ -177,36 +176,6 @@ export const PerformanceWorkspaceView: React.FC<PerformanceWorkspaceViewProps> =
                     onEnterClassroom={onEnterClassroom}
                   />
                 )}
-
-
-                {/* Dashboard bottom educational advice summary */}
-                <div className="bg-[#F6F7FB] border border-[#EFF1F5] p-4.5 rounded-2xl flex items-start gap-3.5 text-left text-slate-500 text-[11.5px] leading-relaxed">
-                  <HelpCircle className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
-                  <div className="space-y-1">
-                    <span className="font-extrabold text-slate-900 block uppercase tracking-wider text-[10px]">
-                      Why Cognitive Radar-Bento Hub?
-                    </span>
-                    <p>
-                      According to educational psychometrics, learning progress
-                      is multi-dimensional. Standard scores mask where a student
-                      is stumbling (e.g. they might understand the core theory
-                      but fail multi-step algebra calculation precision). By
-                      breaking down your performance into{" "}
-                      <strong className="text-slate-700">Concept Clarity</strong>
-                      ,{" "}
-                      <strong className="text-slate-700">
-                        Theoretical core definitions
-                      </strong>
-                      , and{" "}
-                      <strong className="text-slate-700">
-                        Calculation precision
-                      </strong>
-                      , this board-book synchronizes with your active lectures
-                      in real-time, giving you an edge of smart
-                      spaced-repetition.
-                    </p>
-                  </div>
-                </div>
               </div>
   );
 };

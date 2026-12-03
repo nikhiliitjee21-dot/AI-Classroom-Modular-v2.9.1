@@ -109,7 +109,7 @@ export const PrerequisiteDagPipeline: React.FC<PrerequisiteDagPipelineProps> = (
           </span>
         </div>
 
-        <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-2.5 overflow-x-auto snap-x pb-1 md:pb-0 scrollbar-none">
+        <div className="flex lg:grid lg:grid-cols-3 gap-2.5 overflow-x-auto snap-x pb-1 lg:pb-0 scrollbar-none">
           {activeChain.nodes.map((node, index) => {
             const isRoot = node.type === "root_foundation";
             const isBridge = node.type === "bridge_concept";
@@ -132,7 +132,7 @@ export const PrerequisiteDagPipeline: React.FC<PrerequisiteDagPipelineProps> = (
               <div
                 key={node.id}
                 onClick={() => onSelectNode(node)}
-                className={`min-w-[235px] md:min-w-0 shrink-0 snap-start p-3 sm:p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-2.5 group ${
+                className={`min-w-[235px] lg:min-w-0 shrink-0 snap-start p-3 sm:p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-2.5 group ${
                   isBroken
                     ? "bg-white border-rose-200 hover:border-rose-400"
                     : isSolid
