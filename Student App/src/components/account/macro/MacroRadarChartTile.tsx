@@ -98,7 +98,7 @@ export const MacroRadarChartTile: React.FC<MacroRadarChartTileProps> = ({
       </div>
 
       {/* 2. Middle Section: Compact Mobile Radar + Tappable Score Chips */}
-      <div className="flex flex-col md:flex-row items-center md:items-stretch gap-3 justify-between flex-1">
+      <div className="flex flex-col lg:flex-row items-center lg:items-stretch gap-3 justify-between flex-1">
         {/* SVG Radar Chart container */}
         <div className="flex-1 flex flex-col items-center justify-center w-full">
           <div className="w-[190px] h-[190px] sm:w-[230px] sm:h-[230px] relative flex items-center justify-center">
@@ -211,7 +211,7 @@ export const MacroRadarChartTile: React.FC<MacroRadarChartTileProps> = ({
         </div>
 
         {/* Horizontal Snap Strip on Mobile, Vertical Stack on Desktop */}
-        <div className="w-full md:w-56 flex md:grid md:grid-cols-1 gap-1.5 overflow-x-auto snap-x pb-1 md:pb-0 scrollbar-none content-center">
+        <div className="w-full lg:w-56 flex lg:grid lg:grid-cols-1 gap-1.5 overflow-x-auto snap-x pb-1 lg:pb-0 scrollbar-none content-center">
           {keys.map((k, idx) => {
             const isSelected = activeDimensionIndex === idx;
             return (
@@ -219,7 +219,7 @@ export const MacroRadarChartTile: React.FC<MacroRadarChartTileProps> = ({
                 key={idx}
                 type="button"
                 onClick={() => setActiveDimensionIndex(idx)}
-                className={`min-w-[128px] md:min-w-0 shrink-0 snap-start px-2.5 py-2 rounded-xl flex items-center justify-between gap-1.5 text-xs transition-all cursor-pointer active:scale-[0.98] ${
+                className={`min-w-[128px] lg:min-w-0 shrink-0 snap-start px-2.5 py-2 rounded-xl flex items-center justify-between gap-1.5 text-xs transition-all cursor-pointer active:scale-[0.98] ${
                   isSelected
                     ? "bg-indigo-50 text-[#796AEF] ring-1 ring-[#796AEF]/30 font-bold"
                     : "bg-slate-50/80 text-slate-700 hover:bg-slate-100 font-semibold"

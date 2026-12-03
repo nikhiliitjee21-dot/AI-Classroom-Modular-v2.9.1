@@ -94,14 +94,18 @@ export const ExecutiveStudentSnapshot: React.FC<ExecutiveStudentSnapshotProps> =
         </div>
       </div>
 
-      {/* Compact Action Row */}
+      {/* Balanced Action Row */}
       {(onEnterClassroom || onOpenKiaraVoice) && (
-        <div className="flex items-center gap-2">
+        <div
+          className={`grid gap-2 ${
+            onEnterClassroom && onOpenKiaraVoice ? "grid-cols-2" : "grid-cols-1"
+          }`}
+        >
           {onEnterClassroom && (
             <button
               type="button"
               onClick={onEnterClassroom}
-              className="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-[#796AEF] hover:bg-[#6857DE] active:scale-[0.98] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+              className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[#796AEF] hover:bg-[#6857DE] active:scale-[0.98] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
             >
               <span>{isEnglish ? "Practice" : "अभ्यास"}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -111,7 +115,7 @@ export const ExecutiveStudentSnapshot: React.FC<ExecutiveStudentSnapshotProps> =
             <button
               type="button"
               onClick={onOpenKiaraVoice}
-              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 active:scale-[0.98] text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0"
+              className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/70 active:scale-[0.98] text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
             >
               <Mic className="w-3.5 h-3.5 text-[#796AEF]" />
               <span>{isEnglish ? "Kiara" : "कियारा"}</span>

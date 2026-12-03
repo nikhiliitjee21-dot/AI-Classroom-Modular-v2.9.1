@@ -12,6 +12,7 @@ interface ChapterAccordionItemProps {
   isExpanded: boolean;
   onToggle: () => void;
   isEng: boolean;
+  isSpotlight?: boolean;
   onDiscussWithCherry?: (params: {
     topic: string;
     subject: string;
@@ -27,6 +28,7 @@ export const ChapterAccordionItem: React.FC<ChapterAccordionItemProps> = ({
   isExpanded,
   onToggle,
   isEng,
+  isSpotlight = false,
   onDiscussWithCherry,
   onEnterClassroom
 }) => {
@@ -54,26 +56,30 @@ export const ChapterAccordionItem: React.FC<ChapterAccordionItemProps> = ({
     >
       {/* Chapter Main Bar (Accordion Header) */}
       <div
-        onClick={onToggle}
-        className="p-3.5 sm:p-4 md:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/70 transition-colors select-none"
+        onClick={isSpotlight ? undefined : onToggle}
+        className={`p-3.5 sm:p-4 md:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition-colors select-none ${
+          isSpotlight ? "" : "cursor-pointer hover:bg-slate-50/70"
+        }`}
       >
         <div className="flex items-start gap-2.5 w-full lg:flex-1 min-w-0">
-          <button
-            type="button"
-            aria-label="Toggle Chapter"
-            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors mt-0.5 min-h-[32px] min-w-[32px] flex items-center justify-center shrink-0 cursor-pointer"
-          >
-            {isExpanded ? (
-              <ChevronDown className="w-4 h-4 text-[#796AEF]" />
-            ) : (
-              <ChevronRight className="w-4 h-4 text-slate-400" />
-            )}
-          </button>
+          {!isSpotlight && (
+            <button
+              type="button"
+              aria-label="Toggle Chapter"
+              className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors mt-0.5 min-h-[32px] min-w-[32px] flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              {isExpanded ? (
+                <ChevronDown className="w-4 h-4 text-[#796AEF]" />
+              ) : (
+                <ChevronRight className="w-4 h-4 text-slate-400" />
+              )}
+            </button>
+          )}
 
           <div className="space-y-1.5 flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[10px] font-mono font-bold uppercase tracking-wider bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 whitespace-nowrap">
-                {chapter.subject} • Class {chapter.grade}
+                {chapter.subject}
               </span>
 
               <span className="text-[10px] font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200 whitespace-nowrap">
@@ -135,10 +141,10 @@ export const ChapterAccordionItem: React.FC<ChapterAccordionItemProps> = ({
           <button
             type="button"
             onClick={handleChapterReview}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#796AEF] hover:bg-indigo-700 text-white text-xs font-mono font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs"
+            className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#796AEF] hover:bg-indigo-700 text-white text-xs font-mono font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs whitespace-nowrap"
           >
             <Brain className="w-4 h-4 text-white shrink-0" />
-            <span>{isEng ? "Review Chapter 🚀" : "अध्याय दोहराएं 🚀"}</span>
+            <span>{isEng ? "Review" : "दोहराएं"}</span>
           </button>
         </div>
       </div>
