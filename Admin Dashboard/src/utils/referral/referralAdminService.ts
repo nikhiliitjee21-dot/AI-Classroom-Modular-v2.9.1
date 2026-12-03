@@ -279,6 +279,7 @@ export async function creditReferralForApprovedSubscription(record: {
   if (!record?.appliedReferralCode || record.referralCredited) {
     return { credited: false };
   }
+  await syncCommissionConfigFromCloud().catch(() => null);
   const res = await distributeAndCreditReferralCommission({
     referralCode: record.appliedReferralCode,
     referrerUid: record.referrerUid,

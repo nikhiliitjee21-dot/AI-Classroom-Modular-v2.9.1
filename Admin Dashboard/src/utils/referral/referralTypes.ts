@@ -80,6 +80,8 @@ export interface ReferralAccountState {
   userId: string;
   userName?: string;
   referralCode: string;
+  referredByUid?: string;
+  referredByCode?: string;
   walletBalance: number;
   totalEarningsINR: number;
   currentBalanceINR: number;

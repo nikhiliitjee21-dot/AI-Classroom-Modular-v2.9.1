@@ -275,6 +275,159 @@ export async function distributeAndCreditReferralCommission(params: {
     ).catch((err) => console.warn("[ReferralAdmin] Could not persist referrer credit to cloud:", err));
   }
 
+  // Persist buyer's upline link (referredByUid / referredByCode) if not already set
+  if (buyerId && !buyerId.startsWith("local_")) {
+    if (buyerState && !buyerState.referredByUid) {
+      buyerState.referredByUid = resolvedReferrerUid;
+      buyerState.referredByCode = code;
+      saveReferralState(buyerState, buyerId);
+    }
+    if (auth.currentUser) {
+      try {
+        const buyerRef = doc(db, "student_referral_accounts", buyerId);
+        const buyerSnap = await getDoc(buyerRef);
+        const existingUpline = buyerSnap.exists() ? (buyerSnap.data() as any)?.referredByUid : undefined;
+        if (!existingUpline) {
+          await setDoc(
+            buyerRef,
+            {
+              userId: buyerId,
+              studentId: buyerId,
+              userName: buyerName,
+              studentName: buyerName,
+              referredByUid: resolvedReferrerUid,
+              referredByCode: code,
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true }
+          );
+        }
+      } catch (err) {
+        console.warn("[ReferralAdmin] Could not persist buyer upline link:", err);
+      }
+    }
+  }
+
+  // Walk upline chain (Levels 2–5) to credit team royalty with cycle & duplicate guards
+  const visitedUids = new Set<string>([resolvedReferrerUid, ...(buyerId ? [buyerId] : [])]);
+  let currentUplineUid = referrerState.referredByUid;
+  let level = 2;
+
+  while (
+    level <= 5 &&
+    currentUplineUid &&
+    !currentUplineUid.startsWith("local_") &&
+    !currentUplineUid.startsWith("ref_") &&
+    !visitedUids.has(currentUplineUid)
+  ) {
+    visitedUids.add(currentUplineUid);
+    let uplineState = loadReferralState("Scholar", currentUplineUid);
+
+    if (auth.currentUser) {
+      try {
+        const upSnap = await getDoc(doc(db, "student_referral_accounts", currentUplineUid));
+        if (upSnap.exists()) {
+          const cloud = upSnap.data() as any;
+          const bal = Number(cloud.currentBalanceINR ?? cloud.walletBalance ?? uplineState.walletBalance ?? 0);
+          uplineState = {
+            ...uplineState,
+            ...cloud,
+            userId: currentUplineUid,
+            walletBalance: bal,
+            currentBalanceINR: bal,
+            totalEarningsINR: Number(cloud.totalEarningsINR ?? uplineState.totalEarningsINR ?? 0),
+            level5NetworkCount: Number(cloud.level5NetworkCount ?? uplineState.level5NetworkCount ?? 0),
+            tierCounts: cloud.tierCounts || uplineState.tierCounts,
+            activities: Array.isArray(cloud.activities) ? cloud.activities : uplineState.activities,
+            referredUsers: Array.isArray(cloud.referredUsers) ? cloud.referredUsers : uplineState.referredUsers,
+          };
+        }
+      } catch (_) {}
+    }
+
+    const isBlocked =
+      uplineState.isFrozen || uplineState.status === "frozen" || uplineState.status === "suspended";
+    const alreadyCredited =
+      Boolean(buyerId) && (uplineState.referredUsers || []).some((u) => u.id === buyerId);
+
+    if (!isBlocked && !alreadyCredited) {
+      const uplineTier = getDynamicTierConfig(Number(uplineState.planTierMonths || 0));
+      const uplineReward = Number(calculateTieredReferralReward(planPrice, level, uplineTier)) || 0;
+      const uplinePct =
+        level === 2
+          ? uplineTier.level2Percent
+          : level === 3
+          ? uplineTier.level3Percent
+          : level === 4
+          ? uplineTier.level4Percent
+          : uplineTier.level5Percent;
+
+      if (uplineReward > 0) {
+        uplineState.totalEarningsINR = (uplineState.totalEarningsINR || 0) + uplineReward;
+        uplineState.currentBalanceINR = (uplineState.currentBalanceINR || 0) + uplineReward;
+        uplineState.walletBalance = uplineState.currentBalanceINR;
+        uplineState.level5NetworkCount = (uplineState.level5NetworkCount || 0) + 1;
+        uplineState.tierCounts = {
+          ...(uplineState.tierCounts || {}),
+          [level]: (uplineState.tierCounts?.[level] || 0) + 1,
+        };
+        uplineState.activities = [
+          {
+            id: `act_${Date.now()}_l${level}`,
+            relatedStudentId: buyerId || undefined,
+            name: buyerName,
+            date: new Date().toLocaleDateString("en-IN"),
+            level,
+            planName: params.planName || "Pro Plan",
+            appliedPercent: uplinePct,
+            amount: uplineReward,
+            status: "credited",
+          },
+          ...(uplineState.activities || []),
+        ];
+        uplineState.referredUsers = [
+          {
+            id: buyerId || `buyer_${Date.now()}`,
+            name: buyerName,
+            date: new Date().toISOString(),
+            level,
+            planPurchased: params.planName || "Pro Plan",
+            commissionEarnedINR: uplineReward,
+          },
+          ...(uplineState.referredUsers || []),
+        ];
+
+        saveReferralState(uplineState, currentUplineUid);
+        if (auth.currentUser) {
+          await setDoc(
+            doc(db, "student_referral_accounts", currentUplineUid),
+            {
+              userId: currentUplineUid,
+              studentId: currentUplineUid,
+              userName: uplineState.userName || "Scholar",
+              studentName: uplineState.userName || "Scholar",
+              referralCode: uplineState.referralCode,
+              walletBalance: uplineState.walletBalance,
+              currentBalanceINR: uplineState.currentBalanceINR,
+              totalEarningsINR: uplineState.totalEarningsINR,
+              level5NetworkCount: uplineState.level5NetworkCount,
+              tierCounts: uplineState.tierCounts,
+              activities: uplineState.activities,
+              referredUsers: uplineState.referredUsers,
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true }
+          ).catch((err) =>
+            console.warn(`[ReferralAdmin] Could not persist L${level} royalty to cloud:`, err)
+          );
+        }
+      }
+    }
+
+    currentUplineUid = uplineState.referredByUid;
+    level += 1;
+  }
+
   return {
     success: true,
     creditedAmountINR: reward,
