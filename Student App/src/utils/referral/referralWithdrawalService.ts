@@ -6,7 +6,7 @@ import {
 } from "./referralTypes";
 import { getReferralCommissionConfig } from "./referralTierService";
 import { loadReferralState, saveReferralState } from "./referralAccountService";
-import { saveWithdrawalToCloud, updateCloudWithdrawalStatus } from "./cloudPayoutService";
+import { saveWithdrawalToCloud, syncWithdrawalDebitToCloud, updateCloudWithdrawalStatus } from "./cloudPayoutService";
 
 // In-memory mutex to prevent concurrent race conditions on rapid double-taps
 const activeWithdrawalLocks = new Set<string>();
@@ -131,7 +131,7 @@ export function requestWithdrawal(
   state.currentBalanceINR = state.walletBalance;
   state.totalWithdrawnINR = (state.totalWithdrawnINR || 0) + amountINR;
   state.withdrawals = [record, ...(state.withdrawals || [])];
-  saveReferralState(state, userId);
+  saveReferralState(state, userId, true);
 
   const allWd = getAllWithdrawalRequests();
   const updatedAllWd = [record, ...allWd.filter((w) => w.id !== record.id)];
@@ -142,6 +142,12 @@ export function requestWithdrawal(
     } catch (_) {}
   }
   saveWithdrawalToCloud(record).catch((e) => console.warn("Cloud payout save deferred:", e));
+  syncWithdrawalDebitToCloud(userId, {
+    walletBalance: state.walletBalance,
+    currentBalanceINR: state.currentBalanceINR,
+    totalWithdrawnINR: state.totalWithdrawnINR,
+    withdrawals: state.withdrawals,
+  }).catch((e) => console.warn("Cloud payout debit sync deferred:", e));
 
   return {
     success: true,

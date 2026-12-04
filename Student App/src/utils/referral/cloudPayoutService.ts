@@ -202,3 +202,40 @@ export async function fetchCloudPayoutRequestsOnce(userId?: string): Promise<Wit
     return [];
   }
 }
+
+/**
+ * Strictly sync only the 5 withdrawal-debit keys permitted by firestore.rules
+ * (`isValidOwnerWithdrawalDebit`) on `student_referral_accounts/{userId}`.
+ */
+export async function syncWithdrawalDebitToCloud(
+  userId: string,
+  payload: {
+    walletBalance: number;
+    currentBalanceINR: number;
+    totalWithdrawnINR: number;
+    withdrawals: WithdrawalRecord[];
+  }
+): Promise<boolean> {
+  const targetUid = userId || auth.currentUser?.uid;
+  if (!targetUid || !auth.currentUser || targetUid.startsWith("local_") || targetUid.startsWith("test_")) {
+    return false;
+  }
+  try {
+    const docRef = doc(db, "student_referral_accounts", targetUid);
+    await setDoc(
+      docRef,
+      {
+        walletBalance: payload.walletBalance,
+        currentBalanceINR: payload.currentBalanceINR,
+        totalWithdrawnINR: payload.totalWithdrawnINR,
+        withdrawals: payload.withdrawals,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+    return true;
+  } catch (err) {
+    console.warn("[CloudPayoutService] Strict withdrawal debit sync failed:", err);
+    return false;
+  }
+}

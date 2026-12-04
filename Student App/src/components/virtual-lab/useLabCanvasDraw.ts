@@ -4,6 +4,7 @@ import { OpticsInteractiveState } from "./renderOptics";
 import { renderCustomAISimulation } from "./renderCustomSimulation";
 import { dispatchSimulationDrawing } from "./simulations/simulationCanvasDispatcher";
 import { prepareRetinaCanvas } from "./canvasRetinaHelper";
+import { CanvasThemeMode, createThemedCanvasContext } from "./canvasThemeAdapter";
 
 interface UseLabCanvasDrawOptions {
   canvasRef: React.RefObject<HTMLCanvasElement | null>;
@@ -15,6 +16,7 @@ interface UseLabCanvasDrawOptions {
   zoomLevel: number;
   isZenMode: boolean;
   showGrid: boolean;
+  canvasTheme?: CanvasThemeMode;
   opticsStateRef: React.MutableRefObject<OpticsInteractiveState>;
 }
 
@@ -28,6 +30,7 @@ export function useLabCanvasDraw({
   zoomLevel,
   isZenMode,
   showGrid,
+  canvasTheme = "light",
   opticsStateRef,
 }: UseLabCanvasDrawOptions) {
   useEffect(() => {
@@ -43,8 +46,8 @@ export function useLabCanvasDraw({
     const { ctx, dpr } = retina;
 
     ctx.save();
-    // Fill full high-DPI buffer with deep space canvas neutral
-    ctx.fillStyle = "#020617";
+    // Fill full high-DPI buffer with Light Studio or Dark Lab canvas neutral
+    ctx.fillStyle = canvasTheme === "light" ? "#F8FAFC" : "#020617";
     ctx.fillRect(0, 0, logicalWidth * dpr, logicalHeight * dpr);
 
     // Apply Retina Scale factor so all drawing units match logical coordinates
@@ -59,7 +62,8 @@ export function useLabCanvasDraw({
 
     // Modern Subtle Adaptive Grid (when showGrid is enabled)
     if (showGrid) {
-      ctx.strokeStyle = "rgba(51, 65, 85, 0.35)";
+      ctx.strokeStyle =
+        canvasTheme === "light" ? "rgba(148, 163, 184, 0.22)" : "rgba(51, 65, 85, 0.35)";
       ctx.lineWidth = 0.8;
       for (let x = 0; x < logicalWidth; x += 24) {
         ctx.beginPath();
@@ -75,16 +79,19 @@ export function useLabCanvasDraw({
       }
     }
 
+    // Wrap context with contrast-safe theme adapter for Light Studio mode
+    const themedCtx = createThemedCanvasContext(ctx, canvasTheme);
+
     // Dispatch active simulation renderer with razor sharpness
     if (isAISimMode) {
       if (activeAISim) {
-        renderCustomAISimulation(ctx, logicalWidth, logicalHeight, activeAISim, params, simTime);
+        renderCustomAISimulation(themedCtx, logicalWidth, logicalHeight, activeAISim, params, simTime);
       }
     } else if (activeExp?.isCustomAISim && activeExp?.aiSimSpec) {
-      renderCustomAISimulation(ctx, logicalWidth, logicalHeight, activeExp.aiSimSpec, params, simTime);
+      renderCustomAISimulation(themedCtx, logicalWidth, logicalHeight, activeExp.aiSimSpec, params, simTime);
     } else {
       dispatchSimulationDrawing(
-        ctx,
+        themedCtx,
         logicalWidth,
         logicalHeight,
         activeExp?.id || "",
@@ -105,6 +112,7 @@ export function useLabCanvasDraw({
     zoomLevel,
     isZenMode,
     showGrid,
+    canvasTheme,
     opticsStateRef,
   ]);
 }

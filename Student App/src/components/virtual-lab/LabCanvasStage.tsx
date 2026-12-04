@@ -9,6 +9,7 @@ import { LabZenOverlay } from "./LabZenOverlay";
 import { useLabCanvasDraw } from "./useLabCanvasDraw";
 import { LabCanvasTouchHint } from "./LabCanvasTouchHint";
 import { evaluateSimOutput } from "./simulations/evaluateSimOutput";
+import { CanvasThemeMode } from "./canvasThemeAdapter";
 
 interface LabCanvasStageProps {
   activeExp: LabExperiment;
@@ -54,6 +55,7 @@ export const LabCanvasStage: React.FC<LabCanvasStageProps> = ({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isZenMode, setIsZenMode] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
+  const [canvasTheme, setCanvasTheme] = useState<CanvasThemeMode>("light");
   const [zoomLevel, setZoomLevel] = useState(100);
   const [isPanning, setIsPanning] = useState(false);
   const isMouseDownRef = useRef(false);
@@ -119,6 +121,7 @@ export const LabCanvasStage: React.FC<LabCanvasStageProps> = ({
     zoomLevel,
     isZenMode,
     showGrid,
+    canvasTheme,
     opticsStateRef,
   });
 
@@ -148,15 +151,19 @@ export const LabCanvasStage: React.FC<LabCanvasStageProps> = ({
     }
   };
 
+  const isLight = canvasTheme === "light";
+
   return (
     <div
       ref={containerRef}
       className={`w-full select-none ${
         isZenMode
-          ? "fixed inset-0 z-[250] bg-[#020617] rounded-none border-none flex flex-col justify-between"
+          ? `fixed inset-0 z-[250] ${isLight ? "bg-[#F8FAFC]" : "bg-[#020617]"} rounded-none border-none flex flex-col justify-between`
           : isFullscreen
-          ? "fixed inset-0 z-[200] rounded-none border-none flex flex-col bg-[#020617]"
-          : "shrink-0 min-h-[330px] bg-[#020617] border border-slate-800 rounded-2xl sm:rounded-3xl shadow-md overflow-hidden flex flex-col relative"
+          ? `fixed inset-0 z-[200] rounded-none border-none flex flex-col ${isLight ? "bg-[#F8FAFC]" : "bg-[#020617]"}`
+          : `shrink-0 min-h-[330px] ${
+              isLight ? "bg-[#F8FAFC] border-slate-200/80" : "bg-[#020617] border-slate-800"
+            } border rounded-2xl sm:rounded-3xl shadow-2xs overflow-hidden flex flex-col relative`
       }`}
     >
       {isZenMode ? (
@@ -199,12 +206,16 @@ export const LabCanvasStage: React.FC<LabCanvasStageProps> = ({
           onToggleZenMode={() => setIsZenMode(true)}
           onLogReading={onLogReading}
           logCount={logCount}
+          canvasTheme={canvasTheme}
+          onToggleCanvasTheme={() => setCanvasTheme((t) => (t === "light" ? "dark" : "light"))}
         />
       )}
 
       <div
         className={`relative w-full flex items-center justify-center overflow-hidden ${
-          isZenMode ? "flex-1 h-full min-h-0" : "h-[275px] sm:h-[300px] min-h-[275px] shrink-0 bg-[#020617]"
+          isZenMode
+            ? "flex-1 h-full min-h-0"
+            : `h-[275px] sm:h-[300px] min-h-[275px] shrink-0 ${isLight ? "bg-[#F8FAFC]" : "bg-[#020617]"}`
         }`}
       >
         {/* Interactive Gesture Hint Pill */}
@@ -249,6 +260,7 @@ export const LabCanvasStage: React.FC<LabCanvasStageProps> = ({
           isPanning={isPanning}
           onTogglePan={() => setIsPanning((p) => !p)}
           onScrollToSliders={onScrollToSliders}
+          canvasTheme={canvasTheme}
         />
       )}
     </div>
