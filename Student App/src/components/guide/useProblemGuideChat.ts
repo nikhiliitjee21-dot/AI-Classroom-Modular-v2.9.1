@@ -8,6 +8,7 @@ interface UseProblemGuideChatProps {
   subject?: string;
   board?: string;
   mediumOfLearning?: string;
+  activeDocument?: { filename?: string; name?: string; markdown?: string } | null;
   addToast: (msg: string, type: "success" | "error" | "info") => void;
 }
 
@@ -17,6 +18,7 @@ export function useProblemGuideChat({
   subject = "Mathematics",
   board = "CBSE",
   mediumOfLearning = "Hinglish",
+  activeDocument,
   addToast,
 }: UseProblemGuideChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -103,12 +105,17 @@ export function useProblemGuideChat({
     }
   }, [messages, storageKey]);
 
-  // Persist original problem image to localStorage whenever it changes
+  // Persist original problem image to localStorage whenever it changes (skip >1.5MB to avoid quota errors)
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
         if (persistedImage) {
-          localStorage.setItem(imgStorageKey, JSON.stringify(persistedImage));
+          const serialized = JSON.stringify(persistedImage);
+          if (serialized.length <= 1_500_000) {
+            localStorage.setItem(imgStorageKey, serialized);
+          } else {
+            localStorage.removeItem(imgStorageKey);
+          }
         } else {
           localStorage.removeItem(imgStorageKey);
         }
@@ -174,10 +181,16 @@ export function useProblemGuideChat({
 
   const handleSendMessage = async (
     textToSend?: string,
-    imageOverride?: { base64: string; mimeType: string; previewUrl: string }
+    imageOverride?: { base64: string; mimeType: string; previewUrl: string },
+    options?: { resetPersistedImage?: boolean }
   ) => {
     const queryText = (textToSend !== undefined ? textToSend : inputText).trim();
     if ((!queryText && !selectedImage && !imageOverride) || isLoading) return;
+
+    const shouldResetPersisted = Boolean(options?.resetPersistedImage) && !imageOverride && !imagePreview;
+    if (shouldResetPersisted) {
+      setPersistedImage(null);
+    }
 
     let base64Data: string | undefined = undefined;
     let mimeType: string | undefined = undefined;
@@ -256,13 +269,15 @@ export function useProblemGuideChat({
             userMessage: queryText,
             imageBase64: base64Data,
             mimeType,
-            persistedImageBase64: persistedImage?.base64,
-            persistedMimeType: persistedImage?.mimeType,
+            persistedImageBase64: shouldResetPersisted ? undefined : persistedImage?.base64,
+            persistedMimeType: shouldResetPersisted ? undefined : persistedImage?.mimeType,
             studentName,
             grade,
             subject,
             board,
             mediumOfLearning,
+            documentName: activeDocument?.filename || activeDocument?.name,
+            documentContext: activeDocument?.markdown ? activeDocument.markdown.slice(0, 12000) : undefined,
             chatHistory: history,
           }),
         });

@@ -52,7 +52,7 @@ export const HomeworkMakerView: React.FC<HomeworkMakerProps> = (props) => {
       ref={containerRef}
       className="fixed inset-0 z-[999999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 overflow-hidden font-sans"
     >
-      <div className="w-full max-w-md sm:max-w-lg h-[100dvh] sm:h-[92vh] sm:rounded-3xl sm:border sm:border-slate-200/90 shadow-2xl overflow-hidden flex flex-col bg-slate-50 text-slate-800 relative">
+      <div className="w-full sm:max-w-2xl md:max-w-3xl h-[100dvh] sm:h-[92vh] sm:rounded-3xl sm:border sm:border-slate-200/90 shadow-2xl overflow-hidden flex flex-col bg-slate-50 text-slate-800 relative">
         {/* Header */}
         <HomeworkHeader
           grade={grade}
@@ -75,7 +75,7 @@ export const HomeworkMakerView: React.FC<HomeworkMakerProps> = (props) => {
           {/* Security / Quality Header Badge */}
           <div className="flex justify-center my-1">
             <span className="bg-indigo-50/90 border border-indigo-100 text-indigo-800 text-[10px] font-sans font-medium px-3 py-1 rounded-full shadow-2xs uppercase tracking-wider text-center max-w-md">
-              🔒 Powered by **Cherry AI Homework Engine** • Ready for school copy
+              🔒 Powered by <strong>Cherry AI Homework Engine</strong> • Ready for school copy
             </span>
           </div>
 

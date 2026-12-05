@@ -24,7 +24,7 @@ export function extractMistakeOpeningBoard(diagnosticMarkdown: string): string {
 
   // Split before answer/solution spoilers: Identified Mistakes, Correct Solutions, Key Rules, or Verification
   const spoilerRegex =
-    /(?=^(?:[#*_\s-]*\*{0,2}(?:[🔍📐💡❌✅⚠️📌🎯])?\s*(?:Identified\s*Mistakes?|Mistake\s*Diagnosis|Identified\s*Error|Correct\s*Step-by-Step|Correct\s*Solution|Worked\s*Solution|💡\s*Key\s*Rule|Key\s*Rule|Golden\s*Rule|Verification\s*Result)))/gim;
+    /(?=^(?:[#*_\s-]*\*{0,2}(?:[🔍📐💡❌✅⚠️📌🎯🌟])?\s*(?:Identified\s*Mistakes?|Mistakes?\s*Found|Mistake\s*Diagnosis|Identified\s*Error|Error\s*Analysis|Correct\s*Step-by-Step|Step-by-Step\s*Solution|Correct\s*Solution|Worked\s*Solution|Correction|Key\s*Rule|Golden\s*Rule|Verification\s*Result)))/gim;
   const parts = diagnosticMarkdown.split(spoilerRegex);
   const openingAttempt = (parts[0] || "").trim();
 
@@ -79,9 +79,9 @@ export function extractDoubtOpeningBoard(doubtMarkdown: string, doubtHeading?: s
     return `# 💡 DOUBT SOLVER • 1-ON-1 CLASSROOM\n### ❓ ${fallbackTitle}\n- Loading doubt problem statement...`;
   }
 
-  // Split before answer/solution spoilers: Core Concept & Formula, Step-by-Step Solution, Common Pitfall, Final Answer
+  // Split before answer/solution spoilers: Core Concept & Formula, Step-by-Step Solution, Common Pitfall, Explanation, Derivation, Proof, Final Answer
   const spoilerRegex =
-    /(?=^(?:[#*_\s-]*\*{0,2}(?:💡\s*Core\s*Concept|Core\s*Concept|📐\s*Step-by-Step|Step-by-Step\s*Blackboard\s*Solution|Step-by-Step\s*Solution|⚠️\s*Common\s*Pitfall|Common\s*Pitfall|Solution|Worked\s*Solution|Final\s*Answer|Answer\s*Key)))/gim;
+    /(?=^(?:[#*_\s-]*\*{0,2}(?:[💡📐⚠️🎯✅🔍])?\s*(?:Core\s*Concept|Key\s*Formula|Step-by-Step\s*Blackboard\s*Solution|Step-by-Step\s*Solution|Common\s*Pitfall|Explanation|Derivation|Proof|Worked\s*Solution|Solution|Final\s*Answer|Answer\s*Key|Answer\b)))/gim;
   const parts = doubtMarkdown.split(spoilerRegex);
   const questionOnly = (parts[0] || "").trim();
 

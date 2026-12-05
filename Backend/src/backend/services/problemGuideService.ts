@@ -12,6 +12,8 @@ export interface ProblemGuideParams {
   subject?: string;
   board?: string;
   mediumOfLearning?: string;
+  documentName?: string;
+  documentContext?: string;
   chatHistory?: Array<{ role: string; text: string }>;
 }
 
@@ -52,6 +54,8 @@ export async function handleProblemGuideRequest(params: ProblemGuideParams): Pro
     subject,
     board,
     mediumOfLearning,
+    documentName,
+    documentContext,
     chatHistory
   } = params;
 
@@ -60,6 +64,10 @@ export async function handleProblemGuideRequest(params: ProblemGuideParams): Pro
   const studentMediumStr = mediumOfLearning || "Hinglish";
   const nameStr = studentName || "Student";
   const subjectStr = subject || "Mathematics";
+  const docContextBlock =
+    documentContext && documentContext.trim()
+      ? `\n\n### 📄 ACTIVE STUDY DOCUMENT (${documentName || "Uploaded Document"}):\nUse the following extracted textbook/notes content whenever the student asks to guide or solve problems from their uploaded document:\n"""\n${documentContext.trim().slice(0, 12000)}\n"""`
+      : "";
 
   const systemPrompt = `You are Tara Ma'am (तारा मैम) 🧭 acting as an expert Socratic AI Problem Guide for school students (${studentGradeStr}, ${studentBoardStr}).
 You specialize in Mathematics, Physics (Numericals & Analytical problems), and Chemistry (Numericals & Stoichiometry/Reactions).
@@ -146,7 +154,7 @@ When the student submits a snapshot of their handwritten rough work / calculatio
    - NEVER output bare \`<svg>\` XML tags directly into regular text paragraphs.
 3. **No Developer Jargon / Raw Data**:
    - NEVER output raw JSON, simulation schemas, or developer code blocks.
-   - Maintain a warm, friendly, peer-like tone throughout!`;
+   - Maintain a warm, friendly, peer-like tone throughout!${docContextBlock}`;
 
   // Build sanitized alternating conversation history for Gemini API
   const contents: any[] = [];

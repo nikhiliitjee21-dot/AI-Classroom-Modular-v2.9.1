@@ -131,11 +131,18 @@ export const HomeworkMessageBubble: React.FC<HomeworkMessageBubbleProps> = ({
           </div>
         )}
 
-        {/* User Attached Photo Preview */}
+        {/* User Attached Photo or PDF Preview */}
         {msg.imagePreview && (
-          <div className="mb-2.5 rounded-xl overflow-hidden border border-slate-200 max-w-xs shadow-sm bg-slate-900">
-            <img src={msg.imagePreview} alt="Attached Homework Question" className="w-full max-h-48 object-cover" />
-          </div>
+          msg.imagePreview.startsWith("data:application/pdf") ? (
+            <div className="mb-2.5 px-3 py-2 rounded-xl border border-white/25 bg-white/15 flex items-center gap-2 text-xs font-semibold">
+              <span>📄</span>
+              <span>Attached Homework PDF</span>
+            </div>
+          ) : (
+            <div className="mb-2.5 rounded-xl overflow-hidden border border-slate-200 max-w-xs shadow-sm bg-slate-900">
+              <img src={msg.imagePreview} alt="Attached Homework Question" className="w-full max-h-48 object-cover" />
+            </div>
+          )
         )}
 
         {/* Message Content Body */}

@@ -5,16 +5,20 @@ import { CHAPTER_NUMERICALS_DATA, ChapterNumericalItem } from "./chapterNumerica
 interface ChapterNumericalsDrawerProps {
   isOpen: boolean;
   onClose: () => void;
+  grade?: string;
   activeSubject?: string;
   activeDocumentName?: string;
+  hasDocumentContext?: boolean;
   onSelectProblem: (problemText: string) => void;
 }
 
 export const ChapterNumericalsDrawer: React.FC<ChapterNumericalsDrawerProps> = ({
   isOpen,
   onClose,
+  grade = "Class 10",
   activeSubject = "Physics",
   activeDocumentName,
+  hasDocumentContext = false,
   onSelectProblem,
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -23,6 +27,10 @@ export const ChapterNumericalsDrawer: React.FC<ChapterNumericalsDrawerProps> = (
   if (!isOpen) return null;
 
   const normalizedSubject = (activeSubject || "Physics").toLowerCase();
+  const normalizedGrade = (grade || "Class 10").toLowerCase();
+  const hasExactGradeMatch = CHAPTER_NUMERICALS_DATA.some(
+    (item) => item.grade.toLowerCase() === normalizedGrade
+  );
   const filteredList = CHAPTER_NUMERICALS_DATA.filter((item) => {
     const itemSub = item.subject.toLowerCase();
     const matchesSubject =
@@ -70,7 +78,7 @@ export const ChapterNumericalsDrawer: React.FC<ChapterNumericalsDrawerProps> = (
                 </span>
               </h3>
               <p className="text-[11px] text-indigo-100 truncate">
-                {activeSubject} • Select a problem to start step-by-step guidance
+                {grade} • {activeSubject} • Select a problem to start guidance
               </p>
             </div>
           </div>
@@ -83,6 +91,12 @@ export const ChapterNumericalsDrawer: React.FC<ChapterNumericalsDrawerProps> = (
             <X className="w-4 h-4" />
           </button>
         </div>
+
+        {!hasExactGradeMatch && (
+          <div className="bg-amber-50 border-b border-amber-200/80 px-4 py-2 text-[11px] text-amber-800 shrink-0 text-left">
+            Showing NCERT Class 10 reference numericals. You can also type or upload any <strong>{grade}</strong> question directly in chat!
+          </div>
+        )}
 
         {/* Uploaded Document Banner (if active) */}
         {activeDocumentName && (
@@ -98,17 +112,26 @@ export const ChapterNumericalsDrawer: React.FC<ChapterNumericalsDrawerProps> = (
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                onSelectProblem(`Please deconstruct the numericals from my active uploaded document (${activeDocumentName}). Break down Given, To Find, and provide guidance.`);
-                onClose();
-              }}
-              className="px-2.5 py-1 bg-[#796AEF] hover:bg-indigo-700 active:scale-95 text-white rounded-lg text-[11px] font-bold shrink-0 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
-            >
-              <span>Guide Document</span>
-              <ArrowRight className="w-3 h-3" />
-            </button>
+            {hasDocumentContext ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectProblem(`Please pick and deconstruct the first key numerical or analytical problem from my active uploaded document (${activeDocumentName}). Break down Given, To Find, and Core Concept.`);
+                  onClose();
+                }}
+                className="px-2.5 py-1 bg-[#796AEF] hover:bg-indigo-700 active:scale-95 text-white rounded-lg text-[11px] font-bold shrink-0 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
+              >
+                <span>Guide Document</span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
+            ) : (
+              <span
+                className="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-medium shrink-0"
+                title="Upload or extract text in Study Desk first to guide problems from this document"
+              >
+                No text extracted
+              </span>
+            )}
           </div>
         )}
 

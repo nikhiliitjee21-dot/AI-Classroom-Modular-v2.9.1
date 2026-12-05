@@ -240,8 +240,60 @@ export const SyllabusDeskView: React.FC<SyllabusDeskModernProps> = (props) => {
         />
       )}
 
+      {/* 4b. Direct Launch Card for Uploaded Mistake Diagnostic */}
+      {effectiveUploadMode === "mistake" && activeDocument?.mode === "mistake" && (
+        <div className="bg-gradient-to-r from-indigo-50 via-white to-violet-50 border border-indigo-200/90 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0 text-left space-y-0.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#796AEF] flex items-center gap-1.5">
+              <span>🔍</span>
+              <span>Diagnostic Ready • {activeDocument.detectedSubject || effectiveSubject}</span>
+            </p>
+            <p className="text-xs font-bold text-slate-900 truncate">
+              {activeDocument.filename || "Uploaded Answer Copy"}
+            </p>
+            <p className="text-[11px] text-slate-500">
+              Your calculation steps are loaded on the blackboard for 1-on-1 review.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCurrentScreen?.("classroom")}
+            className="min-h-[42px] px-4 py-2 bg-[#796AEF] hover:bg-indigo-700 active:scale-95 text-white rounded-xl text-xs font-bold shrink-0 cursor-pointer shadow-sm transition-all flex items-center justify-center gap-1.5"
+          >
+            <span>Review Mistakes with Cherry</span>
+            <span>→</span>
+          </button>
+        </div>
+      )}
+
+      {/* 4c. Direct Launch Card for Uploaded Doubt Solver */}
+      {effectiveUploadMode === "doubt" && activeDocument?.mode === "doubt" && (
+        <div className="bg-gradient-to-r from-amber-50 via-white to-orange-50 border border-amber-200/90 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0 text-left space-y-0.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-600 flex items-center gap-1.5">
+              <span>💡</span>
+              <span>Doubt Solver Ready • {activeDocument.detectedSubject || effectiveSubject}</span>
+            </p>
+            <p className="text-xs font-bold text-slate-900 truncate">
+              {activeDocument.filename || "Uploaded Doubt Question"}
+            </p>
+            <p className="text-[11px] text-slate-500">
+              Your doubt is mounted on the blackboard for 1-on-1 Socratic guidance.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCurrentScreen?.("classroom")}
+            className="min-h-[42px] px-4 py-2 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white rounded-xl text-xs font-bold shrink-0 cursor-pointer shadow-sm transition-all flex items-center justify-center gap-1.5"
+          >
+            <span>Solve Doubt with Cherry</span>
+            <span>→</span>
+          </button>
+        </div>
+      )}
+
       {/* 5. Direct Study: Live Blackboard Action Button */}
-      {effectiveUploadMode !== "guide" && effectiveUploadMode !== "socratic" && effectiveUploadMode !== "homework" && effectiveUploadMode !== "cheatsheet" && effectiveUploadMode !== "magicstudio" && (
+      {effectiveUploadMode !== "guide" && effectiveUploadMode !== "socratic" && effectiveUploadMode !== "mistake" && effectiveUploadMode !== "doubt" && effectiveUploadMode !== "homework" && effectiveUploadMode !== "cheatsheet" && effectiveUploadMode !== "magicstudio" && (
         <SyllabusDirectStudyBanner
           onOpenTopicPrompt={() => setShowTopicPrompt(true)}
         />

@@ -1,5 +1,5 @@
 import React, { RefObject } from "react";
-import { Sparkles, Send, Crop, Trash2, Smile, Paperclip, Camera } from "lucide-react";
+import { Sparkles, Send, Crop, Trash2, Smile, Paperclip, Camera, FileText } from "lucide-react";
 import { HomeworkFormat } from "./homeworkTypes";
 
 export interface HomeworkInputBarProps {
@@ -39,37 +39,53 @@ export const HomeworkInputBar: React.FC<HomeworkInputBarProps> = ({
 }) => {
   return (
     <div className="px-2 py-2 sm:px-3 sm:py-2.5 bg-white border-t border-slate-200/90 shrink-0 text-left relative z-20 w-full box-border overflow-hidden">
-      {/* Attached image preview banner overlay */}
-      {imagePreview && (
-        <div className="mb-2 p-2 bg-indigo-50 border border-indigo-200 rounded-xl flex items-center justify-between shadow-2xs">
-          <div className="flex items-center gap-2 min-w-0">
-            <img src={imagePreview} alt="Preview" className="w-10 h-10 rounded-lg object-cover border border-indigo-300 shrink-0" />
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold text-indigo-950 truncate">Homework Photo Attached 📸</p>
-              <p className="text-[9px] text-indigo-700 truncate">{selectedImage?.name || "Cropped Photo"}</p>
+      {/* Attached image / PDF preview banner overlay */}
+      {imagePreview && (() => {
+        const isPdf =
+          selectedImage?.type === "application/pdf" ||
+          selectedImage?.name?.toLowerCase().endsWith(".pdf") ||
+          imagePreview.startsWith("data:application/pdf");
+        return (
+          <div className="mb-2 p-2 bg-indigo-50 border border-indigo-200 rounded-xl flex items-center justify-between shadow-2xs">
+            <div className="flex items-center gap-2 min-w-0">
+              {isPdf ? (
+                <div className="w-10 h-10 rounded-lg bg-white border border-indigo-300 shrink-0 flex items-center justify-center text-[#796AEF]">
+                  <FileText className="w-5 h-5" />
+                </div>
+              ) : (
+                <img src={imagePreview} alt="Preview" className="w-10 h-10 rounded-lg object-cover border border-indigo-300 shrink-0" />
+              )}
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold text-indigo-950 truncate">
+                  {isPdf ? "Homework PDF Attached 📄" : "Homework Photo Attached 📸"}
+                </p>
+                <p className="text-[9px] text-indigo-700 truncate">{selectedImage?.name || "Cropped Photo"}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {!isPdf && (
+                <button
+                  type="button"
+                  onClick={() => onOpenCrop(imagePreview)}
+                  className="px-2 py-1 bg-white hover:bg-indigo-100 text-[#796AEF] rounded-lg text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer border border-indigo-200"
+                  title="Crop or rotate photo"
+                >
+                  <Crop className="w-3.5 h-3.5 text-[#796AEF]" />
+                  <span className="hidden sm:inline">Crop/Rotate</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onRemoveAttachedImage}
+                className="text-slate-600 hover:text-rose-600 p-1.5 rounded-lg cursor-pointer transition-colors"
+                title="Remove attachment"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => onOpenCrop(imagePreview)}
-              className="px-2 py-1 bg-white hover:bg-indigo-100 text-[#796AEF] rounded-lg text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer border border-indigo-200"
-              title="Crop or rotate photo"
-            >
-              <Crop className="w-3.5 h-3.5 text-[#796AEF]" />
-              <span className="hidden sm:inline">Crop/Rotate</span>
-            </button>
-            <button
-              type="button"
-              onClick={onRemoveAttachedImage}
-              className="text-slate-600 hover:text-rose-600 p-1.5 rounded-lg cursor-pointer transition-colors"
-              title="Remove photo"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Answer Format / Style Quick Chips Bar */}
       <div className="mb-2 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-[11px] font-sans">

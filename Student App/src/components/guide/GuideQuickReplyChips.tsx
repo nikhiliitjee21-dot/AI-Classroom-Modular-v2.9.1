@@ -1,11 +1,12 @@
 import React from "react";
-import { Sparkles, ArrowRight, PenTool, Lightbulb, CheckCircle2, RotateCcw } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { ChatMessage } from "./types";
 
 interface GuideQuickReplyChipsProps {
   lastMessage: ChatMessage | null;
   isLoading: boolean;
-  onSelectPrompt: (promptText: string) => void;
+  onSelectPrompt: (promptText: string, options?: { resetPersistedImage?: boolean }) => void;
+  onPrefillInput?: (text: string) => void;
   onOpenRoughWork?: () => void;
   onClearChat?: () => void;
 }
@@ -15,12 +16,15 @@ interface QuickChip {
   actionText: string;
   icon?: string;
   isAction?: "roughWork" | "clearChat";
+  prefill?: boolean;
+  resetPersistedImage?: boolean;
 }
 
 export const GuideQuickReplyChips: React.FC<GuideQuickReplyChipsProps> = ({
   lastMessage,
   isLoading,
   onSelectPrompt,
+  onPrefillInput,
   onOpenRoughWork,
   onClearChat,
 }) => {
@@ -37,9 +41,9 @@ export const GuideQuickReplyChips: React.FC<GuideQuickReplyChipsProps> = ({
       (text.includes("namaste") && text.includes("welcome to **problem guide"))
     ) {
       return [
-        { label: "Optics / Lens Numerical", actionText: "Let's guide a Lens / Mirror numerical problem with focal length and magnification.", icon: "📐" },
-        { label: "Electricity / Circuits", actionText: "Let's solve an Electricity numerical with Ohm's law and equivalent resistance.", icon: "⚡" },
-        { label: "Chemical Equation / Moles", actionText: "Please guide me to balance a chemical equation and calculate mass.", icon: "🧪" },
+        { label: "Optics / Lens Numerical", actionText: "Let's guide a Lens / Mirror numerical problem with focal length and magnification.", icon: "📐", resetPersistedImage: true },
+        { label: "Electricity / Circuits", actionText: "Let's solve an Electricity numerical with Ohm's law and equivalent resistance.", icon: "⚡", resetPersistedImage: true },
+        { label: "Chemical Equation / Moles", actionText: "Please guide me to balance a chemical equation and calculate mass.", icon: "🧪", resetPersistedImage: true },
         { label: "Rough Work Pad", actionText: "", icon: "✍️", isAction: "roughWork" },
       ];
     }
@@ -54,9 +58,9 @@ export const GuideQuickReplyChips: React.FC<GuideQuickReplyChipsProps> = ({
       text.includes("final answer")
     ) {
       return [
-        { label: "Next Question 🎯", actionText: "Awesome! Let's solve another numerical from this chapter.", icon: "🎯" },
+        { label: "Next Question 🎯", actionText: "Awesome! Let's solve another numerical from this chapter.", icon: "🎯", resetPersistedImage: true },
         { label: "Exam Pro-Tips 🏆", actionText: "What are the common mistakes to avoid in this topic for board exams?", icon: "🏆" },
-        { label: "Practice Similar 📝", actionText: "Can you give me a similar numerical to test my understanding?", icon: "📝" },
+        { label: "Practice Similar 📝", actionText: "Can you give me a similar numerical to test my understanding?", icon: "📝", resetPersistedImage: true },
       ];
     }
 
@@ -69,14 +73,14 @@ export const GuideQuickReplyChips: React.FC<GuideQuickReplyChipsProps> = ({
       text.includes("retry")
     ) {
       return [
-        { label: "Got the answer! 🎉", actionText: "I calculated the answer! Here is what I got: ", icon: "🎉" },
-        { label: "Next step kya hoga? 👣", actionText: "I've substituted the values. What should I do in the next step?", icon: "👣" },
-        { label: "Stuck on calculation 😅", actionText: "I'm having difficulty solving this calculation. Can you give a micro-hint?", icon: "💡" },
-        { label: "Rough Work Pad ✍️", actionText: "", icon: "✍️", isAction: "roughWork" },
+        { label: "Got the answer!", actionText: "I calculated the answer! Here is what I got: ", icon: "🎉", prefill: true },
+        { label: "Next step kya hoga?", actionText: "I've substituted the values. What should I do in the next step?", icon: "👣" },
+        { label: "Stuck on calculation", actionText: "I'm having difficulty solving this calculation. Can you give a micro-hint?", icon: "💡" },
+        { label: "Rough Work Pad", actionText: "", icon: "✍️", isAction: "roughWork" },
       ];
     }
 
-    // 4. If Step 1 / Formula Hint Given
+    // 4. If Problem Breakdown CTA / Step 1 / Formula Hint Given
     if (
       text.includes("step 1") ||
       text.includes("formula") ||
@@ -85,19 +89,19 @@ export const GuideQuickReplyChips: React.FC<GuideQuickReplyChipsProps> = ({
       text.includes("प्रयास करें")
     ) {
       return [
-        { label: "Values put kar li! ✍️", actionText: "I have written down the formula and substituted the given values.", icon: "✍️" },
-        { label: "Check my formula 🔍", actionText: "Is this the correct formula to use for this question?", icon: "🔍" },
-        { label: "Micro-hint please 💡", actionText: "Can you give me a small hint for how to rearrange the formula?", icon: "💡" },
-        { label: "Rough Work ✍️", actionText: "", icon: "✍️", isAction: "roughWork" },
+        { label: "हाँ, Solve हो गया!", actionText: "हाँ, मैंने प्रश्न को हल कर लिया है! मेरा final answer hai: ", icon: "✅", prefill: true },
+        { label: "नहीं, Stuck / Step 1 Hint", actionText: "नहीं, मुझसे हल नहीं हो पाया। कृपया Step 1 का hint दीजिए।", icon: "💡" },
+        { label: "Check my formula", actionText: "Is this the correct formula to use for this question?", icon: "🔍" },
+        { label: "Rough Work", actionText: "", icon: "✍️", isAction: "roughWork" },
       ];
     }
 
     // 5. Default / Problem Breakdown Given
     return [
-      { label: "Ready for Step 1 🚀", actionText: "I understand the given and to-find values! Let's proceed to Step 1.", icon: "🚀" },
-      { label: "Formula hint do 💡", actionText: "Which formula applies to these given parameters?", icon: "💡" },
-      { label: "Explain Given again 🤔", actionText: "Can you clarify the sign convention for the given values?", icon: "🤔" },
-      { label: "Rough Work ✍️", actionText: "", icon: "✍️", isAction: "roughWork" },
+      { label: "हाँ, Solve हो गया!", actionText: "हाँ, मैंने प्रश्न को हल कर लिया है! मेरा final answer hai: ", icon: "✅", prefill: true },
+      { label: "Ready for Step 1", actionText: "I understand the given and to-find values! Let's proceed to Step 1.", icon: "🚀" },
+      { label: "Formula hint do", actionText: "Which formula applies to these given parameters?", icon: "💡" },
+      { label: "Rough Work", actionText: "", icon: "✍️", isAction: "roughWork" },
     ];
   };
 
@@ -119,8 +123,10 @@ export const GuideQuickReplyChips: React.FC<GuideQuickReplyChipsProps> = ({
               onOpenRoughWork?.();
             } else if (chip.isAction === "clearChat") {
               onClearChat?.();
+            } else if (chip.prefill && onPrefillInput) {
+              onPrefillInput(chip.actionText);
             } else if (chip.actionText) {
-              onSelectPrompt(chip.actionText);
+              onSelectPrompt(chip.actionText, { resetPersistedImage: chip.resetPersistedImage });
             }
           }}
           className="px-2.5 py-1 bg-white hover:bg-indigo-50 hover:text-indigo-700 active:scale-95 text-slate-700 border border-slate-200/90 rounded-full text-[11px] font-semibold shrink-0 cursor-pointer flex items-center gap-1.5 shadow-2xs transition-all"

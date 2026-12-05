@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef, useEffect } from "react";
 import { ArrowLeft, MoreVertical, Trash2 } from "lucide-react";
 
 export interface HomeworkHeaderProps {
@@ -20,6 +20,23 @@ export const HomeworkHeader: React.FC<HomeworkHeaderProps> = ({
   setShowMenu,
   onClearChat,
 }) => {
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showMenu) return;
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setShowMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("touchstart", handleOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("touchstart", handleOutside);
+    };
+  }, [showMenu, setShowMenu]);
+
   return (
     <div className="bg-gradient-to-r from-indigo-700 via-[#796AEF] to-indigo-600 text-white px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-3 shrink-0 shadow-sm z-20 relative">
       {/* Contact Info & Back Button */}
@@ -69,7 +86,7 @@ export const HomeworkHeader: React.FC<HomeworkHeaderProps> = ({
 
       {/* Header Action Icons */}
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-        <div className="relative">
+        <div className="relative" ref={menuRef}>
           <button
             type="button"
             onClick={() => setShowMenu(!showMenu)}

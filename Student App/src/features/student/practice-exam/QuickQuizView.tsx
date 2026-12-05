@@ -359,7 +359,7 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
         className={
           isHubMode
             ? "w-full"
-            : "p-3 sm:p-4 md:p-6 flex-1 flex flex-col justify-between"
+            : "p-3 sm:p-4 md:p-6 pb-24 sm:pb-6 flex-1 flex flex-col justify-between"
         }
       >
         {activeTab === "leaderboard" ? (
@@ -368,6 +368,13 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
             grade={grade}
             refreshTrigger={leaderboardRefreshTrigger}
             currentSessionId={sessionId || undefined}
+            onToast={onToast}
+            onStartQuiz={() => {
+              setActiveTab("quiz");
+              setQuizHubMode("solo");
+              setIsSoloSetupActive(true);
+              setIsConfiguring(true);
+            }}
             onBackToHub={() => { setActiveTab("quiz"); setQuizHubMode("solo"); setIsSoloSetupActive(false); }}
           />
         ) : loading ? (
@@ -442,6 +449,12 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
             numericalAnswer={numericalAnswer}
             setNumericalAnswer={setNumericalAnswer}
             activeTaskContext={activeTaskContext}
+            onExitQuiz={() => {
+              setActiveTaskContext(null);
+              setIsWeakSyncedToPlan(false);
+              setIsConfiguring(true);
+              setIsSoloSetupActive(false);
+            }}
           />
         ) : (
           <QuizResultView

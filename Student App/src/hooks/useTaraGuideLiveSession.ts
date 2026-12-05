@@ -167,12 +167,21 @@ export function useTaraGuideLiveSession({
       const streamer = getStreamer();
       const apiKey = getActiveApiKey();
 
+      const safeReplyContext = (replyContext || problemText || "")
+        .replace(/```[\s\S]*?```/g, " ")
+        .replace(/<svg[\s\S]*?<\/svg>/gi, " ")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/[*#_`~]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 800);
+
       const query = new URLSearchParams({
         studentName,
         grade,
         board,
         subject,
-        replyContext: replyContext || problemText,
+        replyContext: safeReplyContext,
       });
 
       if (apiKey) {

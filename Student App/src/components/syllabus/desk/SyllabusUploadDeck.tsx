@@ -30,6 +30,8 @@ export const SyllabusUploadDeck: React.FC<SyllabusUploadDeckProps> = ({
 }) => {
   const { t: translate } = useLanguage();
   const [contentTab, setContentTab] = useState<"upload" | "youtube">("upload");
+  const [mistakeInputTab, setMistakeInputTab] = useState<"upload" | "text">("upload");
+  const [mistakeStepsText, setMistakeStepsText] = useState("");
   const [rawImageForCrop, setRawImageForCrop] = useState<string | null>(null);
 
   const youtubeVideoId = extractYoutubeId && youtubeUrl ? extractYoutubeId(youtubeUrl) : null;
@@ -97,6 +99,25 @@ export const SyllabusUploadDeck: React.FC<SyllabusUploadDeckProps> = ({
     }
   };
 
+  const isTextCapableMode = uploadMode === "mistake" || uploadMode === "doubt";
+
+  const handleDiagnosticTextSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = mistakeStepsText.trim();
+    if (!trimmed) {
+      addToast?.(
+        uploadMode === "doubt"
+          ? "Please type or paste your doubt question first."
+          : "Please type or paste your calculation steps first.",
+        "error"
+      );
+      return;
+    }
+    const fileName = uploadMode === "doubt" ? "student_doubt.txt" : "student_steps_mistake.txt";
+    const textFile = new File([trimmed], fileName, { type: "text/plain" });
+    handleFileUpload?.(textFile);
+  };
+
   return (
     <div className="bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 shadow-xs text-left space-y-3.5 select-none">
       {/* Header with Segmented Switcher */}
@@ -134,10 +155,38 @@ export const SyllabusUploadDeck: React.FC<SyllabusUploadDeckProps> = ({
             </button>
           </div>
         )}
+        {isTextCapableMode && (
+          <div className="flex items-center bg-slate-50 p-1 rounded-xl border border-slate-200/80 shadow-2xs gap-1">
+            <button
+              type="button"
+              onClick={() => setMistakeInputTab("upload")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5 active:scale-95 ${
+                mistakeInputTab === "upload"
+                  ? "bg-[#796AEF] text-white shadow-xs"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-white font-semibold"
+              }`}
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>Photo / PDF</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMistakeInputTab("text")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5 active:scale-95 ${
+                mistakeInputTab === "text"
+                  ? "bg-[#796AEF] text-white shadow-xs"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-white font-semibold"
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>{uploadMode === "doubt" ? "Type Doubt" : "Type Steps"}</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Tab 1: Upload Documents Dropzone */}
-      {(uploadMode === "mistake" || uploadMode === "doubt" || contentTab === "upload") && (
+      {((isTextCapableMode && mistakeInputTab === "upload") || (!isTextCapableMode && contentTab === "upload")) && (
         <div className="space-y-3">
           <div
             onDragOver={handleDragOver}
@@ -234,6 +283,48 @@ export const SyllabusUploadDeck: React.FC<SyllabusUploadDeckProps> = ({
             )}
           </div>
         </div>
+      )}
+
+      {/* Tab 1b: Quick Type / Paste Steps or Doubt */}
+      {isTextCapableMode && mistakeInputTab === "text" && (
+        <form onSubmit={handleDiagnosticTextSubmit} className="space-y-3 pt-1">
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-bold text-slate-700 block">
+              {uploadMode === "doubt"
+                ? "Type or Paste Your Doubt Question"
+                : "Paste Question & Your Calculation Steps"}
+            </label>
+            <textarea
+              rows={5}
+              value={mistakeStepsText}
+              onChange={(e) => setMistakeStepsText(e.target.value)}
+              disabled={isUploading}
+              placeholder={
+                uploadMode === "doubt"
+                  ? "Example:\nWhy does a concave mirror form a virtual image when the object is between P and F?\nOr paste any numerical / concept doubt..."
+                  : "Example:\nQ: Convex lens f = 15cm, u = -30cm, find v.\nMy steps:\n1/f = 1/v + 1/u\n1/15 = 1/v - 1/30 ..."
+              }
+              className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#796AEF] resize-y"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={isUploading || !mistakeStepsText.trim()}
+            className="w-full min-h-[42px] px-4 py-2 bg-[#796AEF] hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 active:scale-[0.99] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+          >
+            {isUploading ? (
+              <>
+                <RefreshCw className="w-4 h-4 animate-spin" />
+                <span>{uploadMode === "doubt" ? "Analyzing Doubt..." : "Scanning Steps..."}</span>
+              </>
+            ) : (
+              <>
+                <span>{uploadMode === "doubt" ? "Solve My Doubt" : "Check My Steps"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
+          </button>
+        </form>
       )}
 
       {/* Tab 2: YouTube Lecture Importer */}

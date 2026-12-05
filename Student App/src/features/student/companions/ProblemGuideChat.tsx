@@ -30,6 +30,7 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
   const [numericalsDrawerOpen, setNumericalsDrawerOpen] = useState(false);
   const [roughWorkOpen, setRoughWorkOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const {
     messages,
@@ -65,11 +66,9 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
     subject,
     board,
     mediumOfLearning,
+    activeDocument,
     addToast,
   });
-
-  const activeChapterTitle =
-    initialTopic || (typeof chapters?.[0] === "string" ? chapters[0] : chapters?.[0]?.name);
 
   const innerChat = (
     <div className="flex-1 w-full h-full min-h-0 overflow-hidden flex flex-col bg-slate-50 text-slate-800 relative">
@@ -78,10 +77,8 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
         subject={subject}
         onClose={onClose}
         onClearChat={clearChat}
-        onSelectSubjectPrompt={handleSendMessage}
         onStartVoice={() => handleStartTaraVoiceDiscussion("")}
         onOpenNumericalsDrawer={() => setNumericalsDrawerOpen(true)}
-        activeChapterName={activeChapterTitle}
         onOpenRoughWork={() => setRoughWorkOpen(true)}
       />
 
@@ -145,7 +142,11 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
           <GuideQuickReplyChips
             lastMessage={messages.length > 0 ? messages[messages.length - 1] : null}
             isLoading={isLoading}
-            onSelectPrompt={handleSendMessage}
+            onSelectPrompt={(promptText, opts) => handleSendMessage(promptText, undefined, opts)}
+            onPrefillInput={(text) => {
+              setInputText(text);
+              setTimeout(() => inputRef.current?.focus(), 0);
+            }}
             onOpenRoughWork={() => setRoughWorkOpen(true)}
             onClearChat={clearChat}
           />
@@ -166,6 +167,7 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
             onRemoveAttachedImage={removeAttachedImage}
             fileInputRef={fileInputRef}
             cameraInputRef={cameraInputRef}
+            inputRef={inputRef}
           />
         </div>
       </div>
@@ -202,9 +204,11 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
       <ChapterNumericalsDrawer
         isOpen={numericalsDrawerOpen}
         onClose={() => setNumericalsDrawerOpen(false)}
+        grade={grade}
         activeSubject={subject}
         activeDocumentName={activeDocument?.filename || activeDocument?.name}
-        onSelectProblem={(text) => handleSendMessage(text)}
+        hasDocumentContext={Boolean(activeDocument?.markdown?.trim())}
+        onSelectProblem={(text) => handleSendMessage(text, undefined, { resetPersistedImage: true })}
       />
 
       <RoughWorkScratchpad

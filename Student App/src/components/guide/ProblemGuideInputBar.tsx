@@ -1,14 +1,5 @@
 import React from "react";
-import {
-  Send,
-  Image as ImageIcon,
-  Camera,
-  CheckCircle,
-  HelpCircle,
-  Lightbulb,
-  Target,
-  X,
-} from "lucide-react";
+import { Send, Image as ImageIcon, Camera, X } from "lucide-react";
 
 export interface ProblemGuideInputBarProps {
   inputText: string;
@@ -22,6 +13,7 @@ export interface ProblemGuideInputBarProps {
   onRemoveAttachedImage: () => void;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   cameraInputRef: React.RefObject<HTMLInputElement | null>;
+  inputRef?: React.RefObject<HTMLInputElement | null>;
 }
 
 export const ProblemGuideInputBar: React.FC<ProblemGuideInputBarProps> = ({
@@ -36,55 +28,10 @@ export const ProblemGuideInputBar: React.FC<ProblemGuideInputBarProps> = ({
   onRemoveAttachedImage,
   fileInputRef,
   cameraInputRef,
+  inputRef,
 }) => {
   return (
     <>
-      {/* Quick Response Chips */}
-      <div className="bg-slate-50 border-t border-slate-200 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-        <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider shrink-0">
-          Quick Reply:
-        </span>
-        <button
-          type="button"
-          disabled={isLoading}
-          onClick={() => onSendMessage("हाँ, मैंने प्रश्न को हल कर लिया है! (Yes, I solved it!)")}
-          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-bold shrink-0 cursor-pointer flex items-center gap-1.5 shadow-xs transition-all disabled:opacity-50"
-        >
-          <CheckCircle className="w-3.5 h-3.5 text-emerald-200" />
-          <span>✅ हाँ, Solve हो गया!</span>
-        </button>
-        <button
-          type="button"
-          disabled={isLoading}
-          onClick={() =>
-            onSendMessage(
-              "नहीं, मुझसे हल नहीं हो पाया। कृपया step-by-step guideline दीजिए। (No, I'm stuck, need guidance)"
-            )
-          }
-          className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white rounded-xl text-xs font-bold shrink-0 cursor-pointer flex items-center gap-1.5 shadow-xs transition-all disabled:opacity-50"
-        >
-          <HelpCircle className="w-3.5 h-3.5 text-amber-200" />
-          <span>❌ नहीं, अटक गया / Help chahiye</span>
-        </button>
-        <button
-          type="button"
-          disabled={isLoading}
-          onClick={() => onSendMessage("Step 1 का hint या formula बताइए")}
-          className="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 rounded-xl text-xs font-semibold shrink-0 cursor-pointer flex items-center gap-1 transition-all disabled:opacity-50"
-        >
-          <Lightbulb className="w-3 h-3 text-[#796AEF]" />
-          <span>Step 1 Hint</span>
-        </button>
-        <button
-          type="button"
-          disabled={isLoading}
-          onClick={() => onSendMessage("Is there any unit conversion needed in this problem?")}
-          className="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 rounded-xl text-xs font-semibold shrink-0 cursor-pointer flex items-center gap-1 transition-all disabled:opacity-50"
-        >
-          <Target className="w-3 h-3 text-indigo-600" />
-          <span>Unit Check</span>
-        </button>
-      </div>
 
       {/* Image Attachment Tray */}
       {imagePreview && (
@@ -153,6 +100,7 @@ export const ProblemGuideInputBar: React.FC<ProblemGuideInputBarProps> = ({
           </button>
 
           <input
+            ref={inputRef}
             type="text"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}

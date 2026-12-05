@@ -59,8 +59,22 @@ export function sliceMarkdownToTopics(markdown: string, mode?: string): string[]
     ? (cleanedMarkdown.match(/^#+\s*(?:Question\s*\d+|Q\d+\.?|Problem\s*\d+)/gmi) || [])
     : [];
 
+  const mistakeBreakdownMatches = isMistakeDoc
+    ? (cleanedMarkdown.match(/^#+\s*Diagnostic\s*(?:Breakdown|Mistake)\b/gmi) || [])
+    : [];
+
+  const doubtMatches = isDoubtDoc
+    ? (cleanedMarkdown.match(/^#+\s*Doubt\s*(?:\d+|:)/gmi) || [])
+    : [];
+
   if (isPYQDoc && questionMatches.length >= 2) {
     const splitRegex = /(?=^#+\s*(?:Question\s*\d+|Q\d+\.?|Problem\s*\d+)\b)/gmi;
+    rawBlocks = cleanedMarkdown.split(splitRegex);
+  } else if (isMistakeDoc && mistakeBreakdownMatches.length >= 2) {
+    const splitRegex = /(?=^#+\s*Diagnostic\s*(?:Breakdown|Mistake)\b)/gmi;
+    rawBlocks = cleanedMarkdown.split(splitRegex);
+  } else if (isDoubtDoc && doubtMatches.length >= 2) {
+    const splitRegex = /(?=^#+\s*Doubt\s*(?:\d+|:))/gmi;
     rawBlocks = cleanedMarkdown.split(splitRegex);
   } else if (level1Count >= 2) {
     // Split cleanly on Level 1 headers (# ) so all sub-sections (##, ###), formulas, and diagrams remain intact

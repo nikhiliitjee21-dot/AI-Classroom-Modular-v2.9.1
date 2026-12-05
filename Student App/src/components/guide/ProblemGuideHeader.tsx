@@ -1,15 +1,13 @@
-import React, { useState } from "react";
-import { ArrowLeft, MoreVertical, Trash2, Sparkles, Volume2, BookOpen, PenTool } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import { ArrowLeft, MoreVertical, Trash2, Volume2, BookOpen, PenTool } from "lucide-react";
 
 export interface ProblemGuideHeaderProps {
   grade: string;
   subject?: string;
   onClose?: () => void;
   onClearChat: () => void;
-  onSelectSubjectPrompt: (prompt: string) => void;
   onStartVoice?: () => void;
   onOpenNumericalsDrawer?: () => void;
-  activeChapterName?: string;
   onOpenRoughWork?: () => void;
 }
 
@@ -18,14 +16,27 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
   subject,
   onClose,
   onClearChat,
-  onSelectSubjectPrompt,
   onStartVoice,
   onOpenNumericalsDrawer,
-  activeChapterName,
   onOpenRoughWork,
 }) => {
   const [showMenu, setShowMenu] = useState(false);
-  const activeSubjectLower = (subject || "").toLowerCase();
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showMenu) return;
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setShowMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("touchstart", handleOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("touchstart", handleOutside);
+    };
+  }, [showMenu]);
 
   return (
     <>
@@ -58,7 +69,7 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
             </h3>
             <p className="text-[11px] text-indigo-100/90 truncate flex items-center gap-1 font-sans">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-              <span>online • {subject || "Science"}</span>
+              <span>online • {grade} • {subject || "Science"}</span>
             </p>
           </div>
         </div>
@@ -89,10 +100,10 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
             </button>
           )}
 
-          <div className="relative">
+          <div className="relative" ref={menuRef}>
             <button
               type="button"
-              onClick={() => setShowMenu(!showMenu)}
+              onClick={() => setShowMenu((prev) => !prev)}
               className="p-2 hover:bg-white/20 active:scale-95 rounded-xl text-white transition-colors cursor-pointer flex items-center justify-center"
               title="Options"
             >
@@ -101,19 +112,6 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
 
             {showMenu && (
               <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50 text-slate-800 text-xs">
-                {onOpenRoughWork && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowMenu(false);
-                      onOpenRoughWork();
-                    }}
-                    className="w-full px-4 py-2 text-left hover:bg-indigo-50 text-indigo-700 flex items-center gap-2 font-medium cursor-pointer"
-                  >
-                    <PenTool className="w-3.5 h-3.5" />
-                    <span>Rough Work Scratchpad</span>
-                  </button>
-                )}
                 {onOpenNumericalsDrawer && (
                   <button
                     type="button"

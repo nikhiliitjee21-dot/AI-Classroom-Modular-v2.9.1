@@ -6,14 +6,28 @@ import { isChemicalEquation, isMathematicalFormula, formatChemicalReactionToLate
 
 export const parseLineToSpans = (rawLine: string, lineKey: string, isLight: boolean = false) => {
   const line = sanitizeLineText(rawLine);
-  // Tokenize by double asterisks (**...**), single asterisks (*...*), backticks (`...`), and double quotes ("...")
-  const tokenRegex = /(\*\*.*?\*\*|\*.*?\*|`.*?`|"[^"]*")/g;
+  // Tokenize by strikethrough (~~...~~), double asterisks (**...**), single asterisks (*...*), backticks (`...`), and double quotes ("...")
+  const tokenRegex = /(~~.*?~~|\*\*.*?\*\*|\*.*?\*|`.*?`|"[^"]*")/g;
   const tokens = line.split(tokenRegex);
 
   return (
     <span key={lineKey} className="inline-wrap leading-relaxed select-text">
       {tokens.map((token, idx) => {
-        if (token.startsWith("**") && token.endsWith("**") && token.length > 4) {
+        if (token.startsWith("~~") && token.endsWith("~~") && token.length > 4) {
+          const content = token.slice(2, -2).trim();
+          return (
+            <del
+              key={idx}
+              className={
+                isLight
+                  ? "line-through decoration-rose-500 decoration-2 text-rose-700 bg-rose-50 px-1 py-0.5 rounded font-semibold mx-0.5"
+                  : "line-through decoration-rose-400 decoration-2 text-rose-300 bg-rose-950/60 border border-rose-500/30 px-1 py-0.5 rounded font-semibold mx-0.5"
+              }
+            >
+              {content}
+            </del>
+          );
+        } else if (token.startsWith("**") && token.endsWith("**") && token.length > 4) {
           const content = token.slice(2, -2).trim();
           return (
             <strong key={idx} className={isLight ? "font-bold text-[#008069] font-sans px-0.5" : "font-extrabold text-yellow-300 font-sans px-0.5"}>

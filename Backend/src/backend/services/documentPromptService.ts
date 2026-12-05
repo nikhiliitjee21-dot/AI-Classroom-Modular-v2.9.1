@@ -83,7 +83,8 @@ export function buildDocumentAnalysisPrompt(mode?: string): string {
            "- CRITICAL ANTI-HALLUCINATION RULE: If the student's calculation is 100% correct, DO NOT invent or fabricate imaginary mistakes!\n" +
            "- If 100% correct: Under '## 🌟 Verification Result: 100% Correct Solution! ✅', celebrate their accurate reasoning and highlight why their method works.\n\n" +
            "STEP 2: DIAGNOSTIC STRUCTURING (IF MISTAKE PRESENT):\n" +
-           "Structure the report in Markdown:\n" +
+           "If the uploaded sheet contains multiple solved problems, create a separate Level 1 section '# Diagnostic Breakdown: <Exact Problem Title>' for EACH distinct problem.\n" +
+           "Structure each report in Markdown:\n" +
            "- Under '# Diagnostic Breakdown: <Exact Problem Title>':\n" +
            "- Under '## 📝 Student Attempt', quote and faithfully transcribe what the student wrote/attempted.\n" +
            "- Under '## Identified Mistakes 🔍', isolate the exact divergence point (sign slip, unit error, wrong formula selection, or algebraic error).\n" +

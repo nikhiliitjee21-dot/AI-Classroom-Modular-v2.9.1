@@ -27,6 +27,8 @@ export function useHomeworkChat({
   const chatBottomRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const storageKey = `cherry_hw_chat_${grade}_${subject || "general"}`;
+
   // Cleanup speech on unmount
   useEffect(() => {
     return () => {
@@ -34,8 +36,21 @@ export function useHomeworkChat({
     };
   }, []);
 
-  // Initial greeting message in WhatsApp format
+  // Initial greeting or restore persisted homework chat from localStorage
   useEffect(() => {
+    try {
+      const cached = localStorage.getItem(storageKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setMessages(parsed);
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn("[Homework Maker] Error loading cached chat:", e);
+    }
+
     const firstName = studentName ? studentName.split(" ")[0] : "Student";
     const subjectPrefix = subject ? ` for **${subject}**` : "";
     const greetingMsg: ChatMessage = {
@@ -50,7 +65,19 @@ export function useHomeworkChat({
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
     setMessages([greetingMsg]);
-  }, [studentName, grade, board, subject]);
+  }, [studentName, grade, board, subject, storageKey]);
+
+  // Persist messages to localStorage (omit heavy base64 imagePreview to prevent quota overflow)
+  useEffect(() => {
+    if (messages.length > 0 && typeof window !== "undefined") {
+      try {
+        const compactMessages = messages.slice(-30).map(({ imagePreview: _img, ...rest }) => rest);
+        localStorage.setItem(storageKey, JSON.stringify(compactMessages));
+      } catch (e) {
+        console.warn("[Homework Maker] Failed saving chat to localStorage:", e);
+      }
+    }
+  }, [messages, storageKey]);
 
   // Scroll to bottom when new messages arrive
   useEffect(() => {
@@ -60,13 +87,21 @@ export function useHomeworkChat({
   const handleGallerySelect = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      if (file.size > 10 * 1024 * 1024) {
-        addToast("Please select an image smaller than 10MB.", "error");
+      if (file.size > 15 * 1024 * 1024) {
+        addToast("Please select a file smaller than 15MB.", "error");
         return;
       }
+      const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
       const reader = new FileReader();
       reader.onloadend = () => {
-        setRawImageForCrop(reader.result as string);
+        const dataUrl = reader.result as string;
+        if (isPdf) {
+          setSelectedImage(file);
+          setImagePreview(dataUrl);
+          addToast("Homework PDF attached! 📄", "success");
+        } else {
+          setRawImageForCrop(dataUrl);
+        }
       };
       reader.readAsDataURL(file);
       e.target.value = "";
@@ -116,7 +151,9 @@ export function useHomeworkChat({
 
     if (imagePreview) {
       base64Data = imagePreview.split(",")[1];
-      mimeType = selectedImage?.type || "image/jpeg";
+      mimeType =
+        selectedImage?.type ||
+        (selectedImage?.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "image/jpeg");
     }
 
     const userMsg: ChatMessage = {
@@ -211,8 +248,18 @@ export function useHomeworkChat({
     window.speechSynthesis.cancel();
     const cleanAudioText = text
       .replace(/```[\s\S]*?```/g, "")
-      .replace(/[*#_`~]/g, "")
-      .replace(/https?:\/\/\S+/g, "");
+      .replace(/<svg[\s\S]*?<\/svg>/gi, "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/\\(?:frac|sqrt|times|cdot|approx|pm|div|degree|theta|alpha|beta|pi|mu|lambda|sigma|Omega|ohm|text|boxed)/g, " ")
+      .replace(/[*#_`~${}\\]/g, "")
+      .replace(/https?:\/\/\S+/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (!cleanAudioText) {
+      addToast("No audio text found to read", "info");
+      return;
+    }
 
     const utterance = new SpeechSynthesisUtterance(cleanAudioText);
     utterance.rate = 0.95;
@@ -233,6 +280,11 @@ export function useHomeworkChat({
 
   const clearChat = () => {
     const firstName = studentName ? studentName.split(" ")[0] : "Student";
+    try {
+      localStorage.removeItem(storageKey);
+    } catch (e) {
+      console.warn("[Homework Maker] Error clearing cached chat:", e);
+    }
     setMessages([
       {
         id: `init-hw-${Date.now()}`,

@@ -231,7 +231,9 @@ export function useDocumentSync({
           data.mode === "socratic"
             ? "Socratic problem deconstruction ready! Press 'Wake Up' to start step-by-step guidance! 🎯🧠"
             : data.mode === "mistake"
-            ? "Calculations notes diagnostic processed. Click 'Wake Up' to check your mistakes! 🔍✨"
+            ? "Calculations notes diagnostic processed. Click 'Review Mistakes' or 'Wake Up' to check your mistakes! 🔍✨"
+            : data.mode === "doubt"
+            ? "Doubt sheet analyzed! Click 'Solve Doubt' or 'Wake Up' to start 1-on-1 guidance! 💡✨"
             : data.mode === "pyq"
             ? "Question paper analyzed! 10-Yr PYQ 80/20 & 2026 Predictions ready in Reports Hub! 🎯📋"
             : "Syllabus document loaded silently in Cherry's memory. Press 'Wake Up' to start the board! 📚✨",

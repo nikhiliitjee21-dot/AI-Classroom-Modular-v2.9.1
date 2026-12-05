@@ -35,18 +35,19 @@ export const QuizLeaderboardHistoryList: React.FC<QuizLeaderboardHistoryListProp
         </div>
 
         {/* Subject Filter Pills */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5 flex-wrap justify-end">
           {Array.from(new Set(["all", subject, "General"].filter(Boolean))).map((subKey, subIdx) => (
             <button
               key={`quiz-sub-${subKey}-${subIdx}`}
+              type="button"
               onClick={() => setFilterSubject(subKey)}
-              className={`px-2 py-0.5 text-[9px] font-mono font-bold rounded-sm uppercase transition-all cursor-pointer ${
+              className={`px-2.5 py-1 text-[10px] font-sans font-bold rounded-lg transition-all cursor-pointer active:scale-95 ${
                 filterSubject.toLowerCase() === subKey.toLowerCase()
                   ? "bg-[#796AEF] text-white shadow-2xs"
                   : "bg-[#F6F7FB] text-[#4A4E5A] border border-[#E2E8F0] hover:bg-[#EFF1F5]"
               }`}
             >
-              {subKey}
+              {subKey === "all" ? "All" : subKey}
             </button>
           ))}
         </div>

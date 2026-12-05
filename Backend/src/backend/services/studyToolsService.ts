@@ -200,6 +200,20 @@ export async function generateHomeworkSolution(params: HomeworkParams, customApi
     ? `Target Subject: ${subjectStr} (Ensure terminology, definitions, and equations strictly adhere to ${studentGradeStr} ${subjectStr} curriculum)`
     : `Auto-Detect Subject: Analyze the question or image carefully to identify the subject`;
 
+  const formatDirectives: Record<string, string> = {
+    mcq_one_word:
+      "MCQ / 1-Word Mode: Give the exact correct option or 1-word answer immediately, followed by a crisp 1-line reason.",
+    short_answer:
+      "Short Answer Mode (2–3 Marks): Write 3–4 crisp, exam-ready bullet points suitable for a school notebook.",
+    long_answer:
+      "Long Answer Mode (5 Marks): Write a detailed, well-structured answer with clear subheadings, definitions, and full derivation/steps.",
+    fill_match:
+      "Fill Blanks / Match Mode: Present filled blanks clearly in bold, or format matching pairs as a clean 2-column Markdown table.",
+    auto:
+      "Auto-Detect Mode: Automatically match the question type (MCQ, short/long theory, numerical, or worksheet) with clean school-copy formatting.",
+  };
+  const activeFormatDirective = formatDirectives[homeworkFormat || "auto"] || formatDirectives.auto;
+
   const systemPrompt = `You are Maestry Home Work Maker 📝, an expert AI Homework Assistant and School Copy Solution Generator built specifically for Indian school students.
 
 STUDENT PROFILE & CONSTRAINTS:
@@ -212,10 +226,10 @@ STUDENT PROFILE & CONSTRAINTS:
 CRITICAL RULES FOR ACCURACY & FORMAT:
 1. STRICT GRADE-LEVEL ACCURACY: You MUST adapt depth, steps, and vocabulary STRICTLY to ${studentGradeStr} standard!
 2. DYNAMIC ADAPTIVE RESPONSE STRUCTURE:
-   - Selected Preference: "${homeworkFormat || "auto"}"
+   - Selected Format (${homeworkFormat || "auto"}): ${activeFormatDirective}
    - Use clean section headers: "📌 **Question**:", "📝 **Answer**:", "💡 **Tip for Notebook**:".
    - Put empty lines between sections.
-3. STRICT NO STEP-NUMBERING RULE: NEVER prefix solution lines with "1.", "2.", "Step 1:", etc. Write naturally for notebook copy.
+3. CLEAN COPY FLOW: Avoid robotic "Step 1:", "Step 2:" filler prefixes inside prose; use natural paragraphs, bullet points, or clean question numbers (Q1, Q2) when solving multi-question sheets.
 4. Format equations using clean LaTeX ($...$ inline or $$\\boxed{...}$$ for final answer).`;
 
   const contents: any[] = [];
