@@ -2,7 +2,7 @@
  * StepPaymentPlan.tsx
  * Step 3: Subscription plan selection, UPI QR payment, and UTR verification
  */
-import React from "react";
+import React, { useEffect } from "react";
 import { motion } from "motion/react";
 import { Sparkles, Crown, QrCode, Copy, Check, ExternalLink, Gift, RefreshCw, Clock, ShieldCheck, Zap } from "lucide-react";
 import { SubscriptionPlan, StudentSubscriptionRecord } from "../../utils/subscriptionStore";
@@ -62,6 +62,15 @@ export const StepPaymentPlan: React.FC<StepPaymentPlanProps> = ({
   onApplyReferralCode,
   onInstantEntry,
 }) => {
+  const unhiddenPlans = plans.filter((p) => !p.isHidden);
+  const visiblePlans = unhiddenPlans.length > 0 ? unhiddenPlans : plans;
+
+  useEffect(() => {
+    if (selectedPlan?.isHidden && unhiddenPlans.length > 0) {
+      onSelectPlanId(unhiddenPlans[0].id);
+    }
+  }, [selectedPlan?.isHidden, unhiddenPlans, onSelectPlanId]);
+
   const payableAmount = appliedReferral?.discountAmountINR
     ? Math.max(0, selectedPlan.priceINR - appliedReferral.discountAmountINR)
     : selectedPlan.priceINR;
@@ -89,7 +98,7 @@ export const StepPaymentPlan: React.FC<StepPaymentPlanProps> = ({
 
         {/* Plan Cards */}
         <div className="grid grid-cols-2 gap-2">
-          {plans.map((p, idx) => {
+          {visiblePlans.map((p, idx) => {
             const isSel = p.id === selectedPlanId;
             return (
               <button

@@ -5,6 +5,8 @@ import {
   Edit2,
   Trash2,
   Tag,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { SubscriptionPlan } from "../../../utils/subscriptionStore";
 
@@ -13,6 +15,7 @@ interface AdminPlanCardProps {
   index: number;
   totalPlans: number;
   onTogglePopular: (planId: string) => void;
+  onToggleHidden?: (planId: string) => void;
   onDuplicatePlan: (plan: SubscriptionPlan) => void;
   onOpenEditForm: (plan: SubscriptionPlan) => void;
   onRequestDelete: (plan: SubscriptionPlan) => void;
@@ -23,6 +26,7 @@ export const AdminPlanCard: React.FC<AdminPlanCardProps> = ({
   index,
   totalPlans,
   onTogglePopular,
+  onToggleHidden,
   onDuplicatePlan,
   onOpenEditForm,
   onRequestDelete,
@@ -31,12 +35,14 @@ export const AdminPlanCard: React.FC<AdminPlanCardProps> = ({
 
   return (
     <div
-      className={`bg-white rounded-2xl p-4 border transition-all shadow-xs space-y-3.5 ${
-        plan.popular
-          ? "border-[#796AEF] ring-2 ring-[#796AEF]/15"
+      className={`rounded-2xl p-4 border transition-all shadow-xs space-y-3.5 ${
+        plan.isHidden
+          ? "bg-slate-50/80 border-slate-200/80 opacity-80"
+          : plan.popular
+          ? "bg-white border-[#796AEF] ring-2 ring-[#796AEF]/15"
           : isLaunchDefault
-          ? "border-indigo-200"
-          : "border-slate-200"
+          ? "bg-white border-indigo-200"
+          : "bg-white border-slate-200"
       }`}
     >
       {/* Card Header */}
@@ -61,6 +67,12 @@ export const AdminPlanCard: React.FC<AdminPlanCardProps> = ({
                   Default Special Offer
                 </span>
               )}
+              {plan.isHidden && (
+                <span className="px-2 py-0.5 bg-slate-200/80 border border-slate-300 text-slate-700 text-[10px] font-bold rounded-full flex items-center gap-1">
+                  <EyeOff className="w-3 h-3" />
+                  <span>Hidden from Students</span>
+                </span>
+              )}
             </div>
             <span className="text-[10px] font-mono text-slate-400">ID: {plan.id}</span>
           </div>
@@ -68,6 +80,22 @@ export const AdminPlanCard: React.FC<AdminPlanCardProps> = ({
 
         {/* Card Action Buttons */}
         <div className="flex items-center gap-1.5 flex-wrap">
+          {onToggleHidden && (
+            <button
+              type="button"
+              onClick={() => onToggleHidden(plan.id)}
+              className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer flex items-center gap-1 ${
+                plan.isHidden
+                  ? "bg-slate-800 border-slate-800 text-white"
+                  : "bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900"
+              }`}
+              title={plan.isHidden ? "Unhide plan for students" : "Hide plan from students"}
+            >
+              {plan.isHidden ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+              <span>{plan.isHidden ? "Unhide" : "Hide"}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => onTogglePopular(plan.id)}

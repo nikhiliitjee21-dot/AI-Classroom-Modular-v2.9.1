@@ -195,6 +195,23 @@ export const AdminUnifiedPlanManager: React.FC<AdminUnifiedPlanManagerProps> = (
     onToast?.("Featured popular plan updated! ★", "info");
   };
 
+  // Toggle student visibility (Hide / Show)
+  const handleToggleHidden = async (planId: string) => {
+    const targetPlan = plans.find((p) => p.id === planId);
+    const nextHidden = !targetPlan?.isHidden;
+    const updatedPlans = plans.map((p) =>
+      p.id === planId ? { ...p, isHidden: nextHidden } : p
+    );
+    onPlansChange(updatedPlans);
+    await onSaveAllPlans(updatedPlans);
+    onToast?.(
+      nextHidden
+        ? `"${targetPlan?.name || "Plan"}" hidden from students`
+        : `"${targetPlan?.name || "Plan"}" is now visible to students`,
+      "info"
+    );
+  };
+
   // Duplicate plan shortcut
   const handleDuplicatePlan = async (plan: SubscriptionPlan) => {
     const copyId = `plan_copy_${Date.now().toString().slice(-5)}`;
@@ -228,6 +245,7 @@ export const AdminUnifiedPlanManager: React.FC<AdminUnifiedPlanManagerProps> = (
             index={index}
             totalPlans={plans.length}
             onTogglePopular={handleTogglePopular}
+            onToggleHidden={handleToggleHidden}
             onDuplicatePlan={handleDuplicatePlan}
             onOpenEditForm={handleOpenEditForm}
             onRequestDelete={setPlanToDelete}

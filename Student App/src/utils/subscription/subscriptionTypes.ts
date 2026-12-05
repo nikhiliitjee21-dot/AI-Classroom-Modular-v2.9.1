@@ -14,6 +14,7 @@ export interface SubscriptionPlan {
   description?: string;
   features: string[];
   popular?: boolean;
+  isHidden?: boolean;
   [key: string]: any;
 }
 
@@ -22,6 +23,7 @@ export interface UpiConfig {
   receiverUpiId?: string;
   merchantName: string;
   notes?: string;
+  isBootcampHidden?: boolean;
   [key: string]: any;
 }
 

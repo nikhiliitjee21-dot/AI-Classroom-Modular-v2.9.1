@@ -2,6 +2,7 @@
  * Types & Data Contracts for EDURACT 5-Day Maths Bootcamp (Mission 70+)
  * Targeted for CBSE Class 10 Mathematics Standard (Code 041) & ICSE
  */
+import { getActiveUpiConfig } from "../utils/subscriptionStore";
 
 export type BootcampStudentLevel = 'foundation' | 'booster' | 'pro';
 
@@ -211,6 +212,9 @@ export interface DynamicGpsPlan {
  * Returns false for Class 9, Class 11, Class 12, Class 8, etc.
  */
 export const isBootcampEligible = (grade?: string): boolean => {
+  try {
+    if (getActiveUpiConfig()?.isBootcampHidden) return false;
+  } catch (_) {}
   if (!grade) return true; // Default fallback in this app is Class 10
   const normalized = grade.trim().toLowerCase();
   // Exclude non-10 grades explicitly

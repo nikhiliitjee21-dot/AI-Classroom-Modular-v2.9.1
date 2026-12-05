@@ -80,6 +80,7 @@ export function useAdminPricingState(onToast?: (message: string, type?: "success
     setIsSavingUpi(true);
     try {
       const updated: UpiConfig = {
+        ...upiConfig,
         receiverUpiId: trimmedUpi,
         merchantName: merchantNameInput.trim() || "Cherry AI Classroom",
       };
@@ -112,6 +113,23 @@ export function useAdminPricingState(onToast?: (message: string, type?: "success
     onToast?.(`Copied UPI ID: ${idToCopy}`, "info");
   };
 
+  const handleToggleBootcampHidden = async () => {
+    const nextHidden = !upiConfig?.isBootcampHidden;
+    const updated: UpiConfig = {
+      ...upiConfig,
+      isBootcampHidden: nextHidden,
+    };
+    saveCustomUpiConfig(updated);
+    setUpiConfig(updated);
+    await saveSubscriptionSettingsToCloud(plans, updated);
+    onToast?.(
+      nextHidden
+        ? "Class 10 Board Bootcamp hidden from Student App"
+        : "Class 10 Board Bootcamp is now visible to Class 10 students",
+      "info"
+    );
+  };
+
   return {
     plans,
     setPlans,
@@ -136,5 +154,6 @@ export function useAdminPricingState(onToast?: (message: string, type?: "success
     handleSaveUpiConfig,
     handleResetUpiConfig,
     handleCopyUpi,
+    handleToggleBootcampHidden,
   };
 }

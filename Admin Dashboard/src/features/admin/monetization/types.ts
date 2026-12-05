@@ -29,6 +29,8 @@ export interface AdminPricingTabProps {
   onResetPlans: () => void;
   onSaveUpiConfig: () => void;
   onResetUpiConfig: () => void;
+  isBootcampHidden?: boolean;
+  onToggleBootcampHidden?: () => void;
   onToast?: (message: string, type?: "success" | "error" | "info" | "warning") => void;
 }
 

@@ -3,7 +3,7 @@
  * Admin Monetization, Pricing & Commission Domain (<250 LOC)
  */
 import React from "react";
-import { CreditCard, RotateCcw, Save } from "lucide-react";
+import { CreditCard, RotateCcw, Save, Eye, EyeOff } from "lucide-react";
 import { AdminPricingTabProps } from "./types";
 import { AdminUnifiedPlanManager } from "../../../components/AdminUnifiedPlanManager";
 import { AdminUpiSettingsCard } from "./AdminUpiSettingsCard";
@@ -30,6 +30,8 @@ export const AdminPricingTab: React.FC<AdminPricingTabProps> = ({
   onResetPlans,
   onSaveUpiConfig,
   onResetUpiConfig,
+  isBootcampHidden = false,
+  onToggleBootcampHidden,
   onToast,
 }) => {
   return (
@@ -129,6 +131,53 @@ export const AdminPricingTab: React.FC<AdminPricingTabProps> = ({
         hasChanges={hasPlanChanges}
         onToast={onToast}
       />
+
+      {/* Class 10 Board Bootcamp Global Visibility Control */}
+      {onToggleBootcampHidden && (
+        <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <div
+              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
+                isBootcampHidden
+                  ? "bg-slate-100 text-slate-600"
+                  : "bg-indigo-50 text-[#796AEF]"
+              }`}
+            >
+              {isBootcampHidden ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-slate-900 leading-tight flex items-center gap-2">
+                <span>Class 10 Board Bootcamp</span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    isBootcampHidden
+                      ? "bg-slate-200 text-slate-700"
+                      : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                  }`}
+                >
+                  {isBootcampHidden ? "Hidden" : "Visible"}
+                </span>
+              </h4>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Hide or show the Class 10 Board Exam Bootcamp across the Student App when exams finish.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onToggleBootcampHidden}
+            className={`h-9 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0 active:scale-95 ${
+              isBootcampHidden
+                ? "bg-[#796AEF] hover:bg-[#6858E0] text-white shadow-xs"
+                : "bg-slate-900 hover:bg-slate-800 text-white shadow-xs"
+            }`}
+          >
+            {isBootcampHidden ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+            <span>{isBootcampHidden ? "Unhide Bootcamp" : "Hide Bootcamp"}</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 };

@@ -248,6 +248,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onResetPlans={state.pricing.handleResetPlans}
             onSaveUpiConfig={state.pricing.handleSaveUpiConfig}
             onResetUpiConfig={state.pricing.handleResetUpiConfig}
+            isBootcampHidden={Boolean(state.pricing.upiConfig?.isBootcampHidden)}
+            onToggleBootcampHidden={state.pricing.handleToggleBootcampHidden}
             onToast={onToast}
           />
         )}
