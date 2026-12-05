@@ -2,11 +2,10 @@
  * StepGoogleLogin.tsx
  * Step 1: Google account verification & direct enrolled student phone lookup
  */
-import React, { useState } from "react";
+import React from "react";
 import { motion } from "motion/react";
 import {
   Sparkles,
-  Smartphone,
   ShieldCheck,
   Zap,
   BookOpen,
@@ -29,18 +28,6 @@ export const StepGoogleLogin: React.FC<StepGoogleLoginProps> = ({
   onDirectStudentLogin,
   onInstantEntry,
 }) => {
-  const [phoneLookupInput, setPhoneLookupInput] = useState("");
-  const [isCheckingPhone, setIsCheckingPhone] = useState(false);
-  const [showPhoneLookup, setShowPhoneLookup] = useState(false);
-
-  const handlePhoneSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!phoneLookupInput.trim()) return;
-    setIsCheckingPhone(true);
-    await onDirectStudentLogin(phoneLookupInput.trim());
-    setIsCheckingPhone(false);
-  };
-
   return (
     <motion.div
       key="step-google-login"
@@ -155,50 +142,6 @@ export const StepGoogleLogin: React.FC<StepGoogleLoginProps> = ({
             </span>
           </div>
         </div>
-      </div>
-
-      {/* Alternative: Already Enrolled Phone Lookup Accordion */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs space-y-2.5">
-        <button
-          type="button"
-          onClick={() => setShowPhoneLookup(!showPhoneLookup)}
-          className="w-full flex items-center justify-between text-left cursor-pointer"
-        >
-          <div className="flex items-center gap-2">
-            <Smartphone className="w-4 h-4 text-[#796AEF]" />
-            <span className="text-xs font-bold text-slate-800">
-              Already enrolled or have an active pass?
-            </span>
-          </div>
-          <span className="text-[11px] font-mono text-[#796AEF] font-bold">
-            {showPhoneLookup ? "Hide" : "Find Pass"}
-          </span>
-        </button>
-
-        {showPhoneLookup && (
-          <form onSubmit={handlePhoneSubmit} className="space-y-2 pt-1 border-t border-slate-100">
-            <p className="text-[11px] text-slate-500">
-              Enter your registered 10-digit mobile number or email to immediately resume your active
-              pro access:
-            </p>
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                value={phoneLookupInput}
-                onChange={(e) => setPhoneLookupInput(e.target.value)}
-                placeholder="Mobile number or Email"
-                className="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#796AEF] text-slate-800"
-              />
-              <button
-                type="submit"
-                disabled={isCheckingPhone || !phoneLookupInput.trim()}
-                className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold font-mono transition-all disabled:opacity-50 cursor-pointer"
-              >
-                {isCheckingPhone ? "Checking..." : "Verify"}
-              </button>
-            </div>
-          </form>
-        )}
       </div>
 
       {/* Trust Badges */}
