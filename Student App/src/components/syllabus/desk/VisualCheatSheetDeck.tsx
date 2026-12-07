@@ -2,10 +2,7 @@ import React, { useState } from "react";
 import { Sparkles, ArrowRight, Zap } from "lucide-react";
 import { StudentDetailsSummary, SubjectChapterItem } from "./syllabusDeskTypes";
 import { ChapterSourceItem } from "../../../types";
-import { useVisualCheatSheet } from "../../../hooks/useVisualCheatSheet";
 import { useSlashCommand } from "../../../hooks/useSlashCommand";
-import { CheatSheetProgressCard } from "./CheatSheetProgressCard";
-import { ChapterInsightsCard } from "./ChapterInsightsCard";
 import { ChapterInsightPageView } from "../../chat/insight/ChapterInsightPageView";
 import { NotebookLMSourceTray } from "./NotebookLMSourceTray";
 import { VisualCheatSheetFullScreenModal } from "./VisualCheatSheetFullScreenModal";
@@ -37,13 +34,6 @@ export const VisualCheatSheetDeck: React.FC<VisualCheatSheetDeckProps> = ({
 
   const [sources, setSources] = useState<ChapterSourceItem[]>([]);
   const [activeMode, setActiveMode] = useState<"infographic" | "insight">("infographic");
-
-  const {
-    isGenerating,
-    distillationStep,
-    activeInfographic,
-    chapterInsights,
-  } = useVisualCheatSheet();
 
   const {
     isProcessing: isProcessingSlash,
@@ -127,40 +117,6 @@ export const VisualCheatSheetDeck: React.FC<VisualCheatSheetDeckProps> = ({
         )}
       </div>
 
-      {/* AI Extracted Chapter Insights (if exists) */}
-      {chapterInsights && (
-        <ChapterInsightsCard
-          insights={chapterInsights}
-          infographicData={activeInfographic}
-          onOpenInfographic={onOpenInfographic}
-        />
-      )}
-
-      {/* Active Poster Re-open Banner */}
-      {!chapterInsights && activeInfographic && !isGenerating && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200/90 rounded-2xl flex items-center justify-between gap-2 text-xs animate-fade-in shadow-2xs">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">✓</span>
-            <span className="font-bold text-emerald-950 truncate block text-xs">{activeInfographic.mainTitle || "Generated Visual Cheat Sheet"}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => onOpenInfographic?.(activeInfographic.mainTitle || "", undefined, { infographicData: activeInfographic })}
-            className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0 cursor-pointer transition-all active:scale-95 shadow-2xs"
-          >
-            View
-          </button>
-        </div>
-      )}
-
-      {/* Generation Progress */}
-      {isGenerating && (
-        <CheatSheetProgressCard
-          step={distillationStep}
-          topic={customTopic || sources[0]?.name || "Consolidated Sources"}
-        />
-      )}
-
       {/* Unified All-in-One Upload Area (PDF, Images, Notes) */}
       <NotebookLMSourceTray
         sources={sources}
@@ -168,7 +124,7 @@ export const VisualCheatSheetDeck: React.FC<VisualCheatSheetDeckProps> = ({
         onRemoveSource={handleRemoveSource}
         onClearAllSources={handleClearAllSources}
         onToast={addToast}
-        isGenerating={isGenerating}
+        isGenerating={isProcessingSlash}
       />
 
       {/* Mode Selector Chips: 2 buttons only: Infographic & Insight */}
@@ -207,7 +163,7 @@ export const VisualCheatSheetDeck: React.FC<VisualCheatSheetDeckProps> = ({
             type="text"
             value={customTopic}
             onChange={(e) => setCustomTopic(e.target.value)}
-            disabled={isGenerating || isProcessingSlash || isDetectingTopic}
+            disabled={isProcessingSlash || isDetectingTopic}
             placeholder={
               isDetectingTopic
                 ? "Auto-detecting Chapter Name from document... 🔍"
@@ -231,7 +187,7 @@ export const VisualCheatSheetDeck: React.FC<VisualCheatSheetDeckProps> = ({
       {/* Primary Action Button */}
       <button
         type="button"
-        disabled={isGenerating || isProcessingSlash || isDetectingTopic || (!customTopic.trim() && sources.length === 0)}
+        disabled={isProcessingSlash || isDetectingTopic || (!customTopic.trim() && sources.length === 0)}
         onClick={handleTriggerSynthesis}
         className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#796AEF] hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
       >
@@ -264,7 +220,7 @@ export const VisualCheatSheetDeck: React.FC<VisualCheatSheetDeckProps> = ({
           });
           if (isFullScreen && onClose) onClose();
         }}
-        isGeneratingPoster={isGenerating}
+        isGeneratingPoster={false}
       />
     );
 

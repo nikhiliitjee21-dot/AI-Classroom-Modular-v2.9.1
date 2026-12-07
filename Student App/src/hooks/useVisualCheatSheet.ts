@@ -77,11 +77,15 @@ export function useVisualCheatSheet() {
       const timeoutId = setTimeout(() => controller.abort(), 120000);
 
       try {
+        let totalBase64Chars = 0;
+        const MAX_TOTAL_BASE64_CHARS = 4_000_000;
         const sanitizedSources = Array.isArray(params.sources)
           ? params.sources.map((s, idx) => {
-              if (s.type === "image" && idx >= 4) {
+              const rawB64Len = (s as any).base64?.length || (s as any).dataUrl?.length || 0;
+              if ((s.type === "image" && idx >= 3) || totalBase64Chars + rawB64Len > MAX_TOTAL_BASE64_CHARS) {
                 return { id: s.id, name: s.name, type: s.type, text: s.text || s.name };
               }
+              totalBase64Chars += rawB64Len;
               return s;
             })
           : params.sources;
@@ -147,6 +151,7 @@ export function useVisualCheatSheet() {
           );
           const fallbackData = adaptUniversalToLegacy(fallbackUniversal);
           setActiveInfographic(fallbackData);
+          setError("AI synthesis unavailable — showing quick offline summary template.");
           setIsGenerating(false);
           setDistillationStep("idle");
           return fallbackData;
