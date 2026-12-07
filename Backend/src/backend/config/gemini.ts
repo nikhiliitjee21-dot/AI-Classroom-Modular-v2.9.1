@@ -112,7 +112,10 @@ export async function generateContentWithRetry(
   const client = getAiClient(apiKey);
   
   // Valid available Gemini models in priority order: gemini-3.5-flash-lite (fastest, reliable), gemini-3.8-flash
-  const fullSequence = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+  const envTextModel = process.env.GEMINI_TEXT_MODEL?.trim();
+  const fullSequence = envTextModel
+    ? [envTextModel, "gemini-3.5-flash-lite", "gemini-3.8-flash"].filter((v, i, a) => a.indexOf(v) === i)
+    : ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
   const getCandidateModels = () => {
     let unexhausted = fullSequence.filter((m) => !isModelQuotaExhausted(m, apiKey));
     if (unexhausted.length === 0) {

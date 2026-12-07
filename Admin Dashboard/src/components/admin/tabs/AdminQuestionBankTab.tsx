@@ -40,6 +40,7 @@ import {
   Award,
   Cloud,
   CloudUpload,
+  Calendar,
   CloudDownload,
 } from "lucide-react";
 import {
@@ -80,6 +81,7 @@ import { AdminSecAMcqFormModal } from "../modals/AdminSecAMcqFormModal";
 import { AdminSprintQuestionFormModal } from "../modals/AdminSprintQuestionFormModal";
 import { AdminMasterclassFormModal } from "../modals/AdminMasterclassFormModal";
 import { AdminMobileQuestionPreviewModal } from "../modals/AdminMobileQuestionPreviewModal";
+import { AdminBootcampScheduleModal } from "../modals/AdminBootcampScheduleModal";
 import { AdminQuestionImportModal } from "../modals/AdminQuestionImportModal";
 
 export type StudioCategory = "blueprints" | "case_studies" | "sec_a_mcqs" | "speed_sprint" | "proof_masterclass";
@@ -126,6 +128,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = ({
   const [editingDayPlan, setEditingDayPlan] = useState<AdminDayPlanItem | null>(null);
   const [isImportModalOpen, setIsImportModalOpen] = useState<boolean>(false);
   const [isDataMenuOpen, setIsDataMenuOpen] = useState<boolean>(false);
+  const [isScheduleModalOpen, setIsScheduleModalOpen] = useState<boolean>(false);
   const [expandedRubrics, setExpandedRubrics] = useState<Record<string, boolean>>({});
   const [expandedInsights, setExpandedInsights] = useState<Record<string, boolean>>({});
   const [syncInfo, setSyncInfo] = useState<CloudSyncInfo>({
@@ -550,6 +553,18 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = ({
                       {syncInfo.status === "error" ? "Offline" : "Live"}
                     </span>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsDataMenuOpen(false);
+                      setIsScheduleModalOpen(true);
+                    }}
+                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-indigo-700 hover:bg-indigo-50 transition-colors text-left cursor-pointer"
+                  >
+                    <Calendar className="w-3.5 h-3.5 text-[#796AEF] shrink-0" />
+                    <span>Edit 5-Day Schedule</span>
+                  </button>
 
                   <button
                     type="button"
@@ -2152,6 +2167,11 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = ({
           setDayPlans(getAdminDayPlans());
           onToast?.(`Question bank updated! Total: ${totalCount} items`, "success");
         }}
+      />
+      <AdminBootcampScheduleModal
+        isOpen={isScheduleModalOpen}
+        onClose={() => setIsScheduleModalOpen(false)}
+        onToast={onToast}
       />
     </div>
   );

@@ -44,6 +44,44 @@ import {
 export const BOOTCAMP_FIRESTORE_COLLECTION = "bootcamp_questions_bank";
 export const STORAGE_KEY_CLOUD_LAST_SYNCED = "eduract_bootcamp_cloud_last_synced_v1";
 export const STORAGE_KEY_CLOUD_LAST_PUBLISHED = "eduract_bootcamp_cloud_last_published_v1";
+export const STORAGE_KEY_DAYS_CONFIG = "eduract_bootcamp_days_config_v1";
+export const STORAGE_KEY_STEP_AUDIT = "eduract_bootcamp_step_audit_v1";
+
+export function getBootcampDaysConfig<T>(fallback: T): T {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_DAYS_CONFIG);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed as T;
+    }
+  } catch (_) {}
+  return fallback;
+}
+
+export function saveBootcampDaysConfig(data: any): void {
+  try {
+    localStorage.setItem(STORAGE_KEY_DAYS_CONFIG, JSON.stringify(data));
+    notifyBootcampQuestionsChanged();
+  } catch (_) {}
+}
+
+export function getBootcampStepAuditConfig<T>(fallback: T): T {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_STEP_AUDIT);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed as T;
+    }
+  } catch (_) {}
+  return fallback;
+}
+
+export function saveBootcampStepAuditConfig(data: any): void {
+  try {
+    localStorage.setItem(STORAGE_KEY_STEP_AUDIT, JSON.stringify(data));
+    notifyBootcampQuestionsChanged();
+  } catch (_) {}
+}
 
 export type CloudSyncState = "synced" | "unsaved_changes" | "syncing" | "offline" | "error";
 
@@ -195,18 +233,35 @@ export async function pullBootcampFromCloud(): Promise<{
   notifyStatusSubscribers({ status: "syncing", errorMessage: undefined });
 
   try {
-    const [metaSnap, bpSnap, csSnap, mcqSnap, sprintSnap, plansSnap] = await Promise.all([
+    const [metaSnap, bpSnap, csSnap, mcqSnap, sprintSnap, plansSnap, daysCfgSnap, auditCfgSnap] = await Promise.all([
       getDoc(doc(db, BOOTCAMP_FIRESTORE_COLLECTION, "metadata")),
       getDoc(doc(db, BOOTCAMP_FIRESTORE_COLLECTION, "blueprints")),
       getDoc(doc(db, BOOTCAMP_FIRESTORE_COLLECTION, "case_studies")),
       getDoc(doc(db, BOOTCAMP_FIRESTORE_COLLECTION, "sec_a_mcqs")),
       getDoc(doc(db, BOOTCAMP_FIRESTORE_COLLECTION, "speed_sprint")),
       getDoc(doc(db, BOOTCAMP_FIRESTORE_COLLECTION, "day_plans")),
+      getDoc(doc(db, BOOTCAMP_FIRESTORE_COLLECTION, "days_config")),
+      getDoc(doc(db, BOOTCAMP_FIRESTORE_COLLECTION, "step_audit_config")),
     ]);
 
     let totalUpdated = 0;
     const metaData = metaSnap.data();
     const lastPublishedAt = metaData?.lastPublishedAt || new Date().toISOString();
+
+    if (daysCfgSnap.exists()) {
+      const days = daysCfgSnap.data()?.days;
+      if (Array.isArray(days) && days.length > 0) {
+        localStorage.setItem(STORAGE_KEY_DAYS_CONFIG, JSON.stringify(days));
+        totalUpdated += days.length;
+      }
+    }
+    if (auditCfgSnap.exists()) {
+      const rubrics = auditCfgSnap.data()?.rubrics;
+      if (Array.isArray(rubrics) && rubrics.length > 0) {
+        localStorage.setItem(STORAGE_KEY_STEP_AUDIT, JSON.stringify(rubrics));
+        totalUpdated += rubrics.length;
+      }
+    }
 
     if (bpSnap.exists()) {
       const data = bpSnap.data()?.questions as AdminQuestionItem[];

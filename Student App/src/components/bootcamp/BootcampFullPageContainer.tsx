@@ -49,7 +49,7 @@ import { PoojaFloatingCopilot } from "./PoojaFloatingCopilot";
 import { getQuestionsForDay } from "../../data/bootcampQuestionsData";
 import { getCaseStudyForDay } from "../../data/bootcampCaseStudiesData";
 import { getSecADrillForDay } from "../../data/bootcampSecAMcqData";
-import { initBootcampCloudLiveSync } from "../../services/bootcampFirestoreSyncService";
+import { initBootcampCloudLiveSync, getBootcampDaysConfig } from "../../services/bootcampFirestoreSyncService";
 
 export interface BootcampFullPageContainerProps {
   onClose: () => void;
@@ -123,8 +123,11 @@ export const BootcampFullPageContainer: React.FC<BootcampFullPageContainerProps>
     };
   }, []);
 
-  const allDayPlans = useMemo(() => getAllDayPlans(), [questionsVersion]);
-  const currentDayPlan = useMemo(() => getDayPlan(selectedDay), [selectedDay, questionsVersion]);
+  const allDayPlans = useMemo(() => getBootcampDaysConfig(getAllDayPlans()), [questionsVersion]);
+  const currentDayPlan = useMemo(
+    () => allDayPlans.find((d) => d.day === selectedDay) || getDayPlan(selectedDay),
+    [allDayPlans, selectedDay]
+  );
 
   const dayProgress = bootcampState.dayProgress[selectedDay] || {
     masterclassCompleted: false,
@@ -831,7 +834,7 @@ export const BootcampFullPageContainer: React.FC<BootcampFullPageContainerProps>
                   : "All 5 Days Conquered! 🎓"}
               </span>
               <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
-                +{BOOTCAMP_DAYS_DATA[dayVictoryModal - 1]?.targetMarks || 16} Marks Secured!
+                +{(allDayPlans[dayVictoryModal - 1] || BOOTCAMP_DAYS_DATA[dayVictoryModal - 1])?.targetMarks || 16} Marks Secured!
               </h3>
               <p className="text-xs text-slate-500 font-medium leading-relaxed">
                 {dayVictoryModal < 5
