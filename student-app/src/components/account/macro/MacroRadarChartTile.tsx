@@ -1,0 +1,242 @@
+/**
+ * MacroRadarChartTile.tsx
+ * 5-Axis Micro-Cognitive Dimensions SVG Radar Chart and Interactive Educator Insights box.
+ */
+import React from "react";
+import { Target } from "lucide-react";
+import { DIMENSION_DETAILS } from "../accountTypes";
+
+export interface MacroRadarChartTileProps {
+  dashboardStats: any;
+  activeDimensionIndex: number;
+  setActiveDimensionIndex: (index: number) => void;
+  isEnglish: boolean;
+}
+
+export const MacroRadarChartTile: React.FC<MacroRadarChartTileProps> = ({
+  dashboardStats,
+  activeDimensionIndex,
+  setActiveDimensionIndex,
+  isEnglish,
+}) => {
+  // Calculate Radar points
+  const width = 300;
+  const height = 300;
+  const cx = width / 2;
+  const cy = height / 2;
+  const rMax = 80;
+
+  // 5 Dimensions matching the discussed points
+  const keys = [
+    {
+      label: isEnglish ? "Concept" : "कॉन्सेप्ट",
+      fullLabel: isEnglish ? "Concept Clarity" : "कॉन्सेप्ट स्पष्टता",
+      val: dashboardStats.conceptClarity,
+      icon: "🎯",
+    },
+    {
+      label: isEnglish ? "Theory" : "थ्योरी",
+      fullLabel: isEnglish ? "Theoretical Core" : "सैद्धांतिक आधार",
+      val: dashboardStats.theoreticalCore,
+      icon: "📖",
+    },
+    {
+      label: isEnglish ? "Math" : "कैलकुलेशन",
+      fullLabel: isEnglish ? "Calculations" : "कैलकुलेशन सटीकता",
+      val: dashboardStats.calculationPrecision,
+      icon: "🧮",
+    },
+    {
+      label: isEnglish ? "Formulas" : "फॉर्मूला",
+      fullLabel: isEnglish ? "Formula Recall" : "फॉर्मूला स्मरण",
+      val: dashboardStats.formulaRecall,
+      icon: "⚡",
+    },
+    {
+      label: isEnglish ? "Stamina" : "स्टैमिना",
+      fullLabel: isEnglish ? "Socratic Stamina" : "सीखने का स्टैमिना",
+      val: dashboardStats.socraticStamina,
+      icon: "🔥",
+    },
+  ];
+
+  const points = keys.map((key, i) => {
+    const angle = ((-90 + i * 72) * Math.PI) / 180;
+    const length = rMax * (key.val / 100);
+    const x = cx + Math.cos(angle) * length;
+    const y = cy + Math.sin(angle) * length;
+    return {
+      x,
+      y,
+      label: key.label,
+      score: key.val,
+      angle,
+    };
+  });
+
+  const pointsStr = points.map((p) => `${p.x},${p.y}`).join(" ");
+
+  // Grid Polygons
+  const gridLevels = [0.25, 0.5, 0.75, 1.0];
+
+  const dim = DIMENSION_DETAILS[activeDimensionIndex];
+  const dimensionScore = keys[activeDimensionIndex]?.val ?? 80;
+
+  return (
+    <div className="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-xs flex flex-col justify-between text-left space-y-3.5">
+      {/* 1. Minimal Card Header */}
+      <div className="flex items-center justify-between w-full pb-2.5 border-b border-slate-100">
+        <div className="flex items-center gap-2 min-w-0">
+          <Target className="w-4 h-4 text-[#796AEF] shrink-0" />
+          <h4 className="text-sm sm:text-base font-black text-slate-900 tracking-tight truncate">
+            {isEnglish ? "Cognitive Radar" : "संज्ञानात्मक रडार"}
+          </h4>
+        </div>
+        <span className="text-xs font-mono font-black text-[#796AEF] bg-indigo-50 px-2.5 py-0.5 rounded-full shrink-0">
+          {dimensionScore}%
+        </span>
+      </div>
+
+      {/* 2. Middle Section: Compact Mobile Radar + Tappable Score Chips */}
+      <div className="flex flex-col lg:flex-row items-center lg:items-stretch gap-3 justify-between flex-1">
+        {/* SVG Radar Chart container */}
+        <div className="flex-1 flex flex-col items-center justify-center w-full">
+          <div className="w-[190px] h-[190px] sm:w-[230px] sm:h-[230px] relative flex items-center justify-center">
+            <svg
+              viewBox={`0 0 ${width} ${height}`}
+              className="w-full h-full overflow-visible select-none"
+            >
+              {/* Background Concentric Polygons */}
+              {gridLevels.map((lvl, idx) => {
+                const gridPoints = Array.from({ length: 5 }, (_, i) => {
+                  const angle = ((-90 + i * 72) * Math.PI) / 180;
+                  const x = cx + Math.cos(angle) * rMax * lvl;
+                  const y = cy + Math.sin(angle) * rMax * lvl;
+                  return `${x},${y}`;
+                }).join(" ");
+
+                return (
+                  <polygon
+                    key={idx}
+                    points={gridPoints}
+                    className="fill-none stroke-slate-200/80"
+                    strokeWidth="1"
+                    strokeDasharray={idx < 3 ? "2,3" : "none"}
+                  />
+                );
+              })}
+
+              {/* Spoke lines */}
+              {Array.from({ length: 5 }, (_, i) => {
+                const angle = ((-90 + i * 72) * Math.PI) / 180;
+                const x = cx + Math.cos(angle) * rMax;
+                const y = cy + Math.sin(angle) * rMax;
+                return (
+                  <line
+                    key={i}
+                    x1={cx}
+                    y1={cy}
+                    x2={x}
+                    y2={y}
+                    className="stroke-slate-200/80"
+                    strokeWidth="1"
+                  />
+                );
+              })}
+
+              {/* Performance Polygon Area with Clean Brand Violet Fill */}
+              <polygon
+                points={pointsStr}
+                className="fill-[#796AEF]/15 stroke-[#796AEF]"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+
+              {/* Vertex interactive markers */}
+              {points.map((p, i) => {
+                const labelAngle = p.angle;
+                const labelDist = rMax + 20;
+                const lx = cx + Math.cos(labelAngle) * labelDist;
+                const ly = cy + Math.sin(labelAngle) * labelDist;
+                const isSelected = activeDimensionIndex === i;
+
+                return (
+                  <g
+                    key={i}
+                    className="cursor-pointer"
+                    onClick={() => setActiveDimensionIndex(i)}
+                  >
+                    {/* Invisible large hit-target */}
+                    <circle cx={p.x} cy={p.y} r="18" fill="transparent" />
+                    {/* Glowing active point */}
+                    {isSelected && (
+                      <circle
+                        cx={p.x}
+                        cy={p.y}
+                        r="8"
+                        className="fill-[#796AEF]/25 animate-ping"
+                      />
+                    )}
+                    {/* Score vertex circle */}
+                    <circle
+                      cx={p.x}
+                      cy={p.y}
+                      r={isSelected ? "5.5" : "4"}
+                      className={
+                        isSelected
+                          ? "fill-[#796AEF] stroke-white"
+                          : "fill-white stroke-[#796AEF]"
+                      }
+                      strokeWidth="2"
+                    />
+                    {/* Vertex text label */}
+                    <text
+                      x={lx}
+                      y={ly}
+                      textAnchor="middle"
+                      alignmentBaseline="middle"
+                      className={`text-[10px] font-sans font-semibold transition-all ${
+                        isSelected
+                          ? "fill-[#796AEF] font-bold"
+                          : "fill-slate-600"
+                      }`}
+                    >
+                      {keys[i].icon} {p.label} {p.score}%
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+        </div>
+
+        {/* Horizontal Snap Strip on Mobile, Vertical Stack on Desktop */}
+        <div className="w-full lg:w-56 flex lg:grid lg:grid-cols-1 gap-1.5 overflow-x-auto snap-x pb-1 lg:pb-0 scrollbar-none content-center">
+          {keys.map((k, idx) => {
+            const isSelected = activeDimensionIndex === idx;
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setActiveDimensionIndex(idx)}
+                className={`min-w-[128px] lg:min-w-0 shrink-0 snap-start px-2.5 py-2 rounded-xl flex items-center justify-between gap-1.5 text-xs transition-all cursor-pointer active:scale-[0.98] ${
+                  isSelected
+                    ? "bg-indigo-50 text-[#796AEF] ring-1 ring-[#796AEF]/30 font-bold"
+                    : "bg-slate-50/80 text-slate-700 hover:bg-slate-100 font-semibold"
+                }`}
+              >
+                <span className="truncate flex items-center gap-1.5">
+                  <span>{k.icon}</span>
+                  <span>{k.label}</span>
+                </span>
+                <span className="font-mono font-black text-slate-900 shrink-0">
+                  {k.val}%
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};

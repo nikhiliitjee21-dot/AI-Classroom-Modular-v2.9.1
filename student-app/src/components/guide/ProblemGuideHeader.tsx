@@ -1,0 +1,150 @@
+import React, { useState, useRef, useEffect } from "react";
+import { ArrowLeft, MoreVertical, Trash2, Volume2, BookOpen, PenTool } from "lucide-react";
+
+export interface ProblemGuideHeaderProps {
+  grade: string;
+  subject?: string;
+  onClose?: () => void;
+  onClearChat: () => void;
+  onStartVoice?: () => void;
+  onOpenNumericalsDrawer?: () => void;
+  onOpenRoughWork?: () => void;
+}
+
+export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
+  grade,
+  subject,
+  onClose,
+  onClearChat,
+  onStartVoice,
+  onOpenNumericalsDrawer,
+  onOpenRoughWork,
+}) => {
+  const [showMenu, setShowMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showMenu) return;
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setShowMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("touchstart", handleOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("touchstart", handleOutside);
+    };
+  }, [showMenu]);
+
+  return (
+    <>
+      <div className="bg-gradient-to-r from-indigo-700 via-[#796AEF] to-indigo-600 text-white px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-3 shrink-0 shadow-sm z-20 relative">
+        {/* Contact Info & Back Button */}
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 -ml-1 hover:bg-white/15 rounded-full text-white transition-colors cursor-pointer shrink-0 flex items-center justify-center"
+              title="Back to Study Desk"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+          )}
+
+          <div className="relative shrink-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/20 flex items-center justify-center text-xl shadow-inner border-2 border-white/40">
+              🧭
+            </div>
+            <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-400 border-2 border-indigo-700 rounded-full flex items-center justify-center">
+              <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
+            </span>
+          </div>
+
+          <div className="text-left min-w-0 flex-1">
+            <h3 className="text-sm sm:text-base font-bold text-white tracking-tight whitespace-nowrap">
+              Tara Ma'am
+            </h3>
+            <p className="text-[11px] text-indigo-100/90 truncate flex items-center gap-1 font-sans">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span>online • {grade} • {subject || "Science"}</span>
+            </p>
+          </div>
+        </div>
+
+        {/* Dropdown Menu & Action Buttons */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {onOpenRoughWork && (
+            <button
+              type="button"
+              onClick={onOpenRoughWork}
+              className="p-2 hover:bg-white/20 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center justify-center cursor-pointer transition-all bg-white/10 border border-white/20 shadow-xs"
+              title="Rough Work Scratchpad (रफ़ वर्क नोट / कैनवास)"
+              aria-label="Rough Work Scratchpad"
+            >
+              <PenTool className="w-4 h-4 text-white" />
+            </button>
+          )}
+
+          {onStartVoice && (
+            <button
+              type="button"
+              onClick={onStartVoice}
+              className="px-2.5 sm:px-3 py-1.5 bg-white/20 hover:bg-white/30 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all border border-white/25 shadow-xs"
+              title="Start 1-on-1 Live Voice with Tara Ma'am"
+            >
+              <Volume2 className="w-4 h-4 text-white animate-pulse" />
+              <span className="text-xs font-semibold hidden md:inline">Live Voice</span>
+            </button>
+          )}
+
+          <div className="relative" ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => setShowMenu((prev) => !prev)}
+              className="p-2 hover:bg-white/20 active:scale-95 rounded-xl text-white transition-colors cursor-pointer flex items-center justify-center"
+              title="Options"
+            >
+              <MoreVertical className="w-4 h-4" />
+            </button>
+
+            {showMenu && (
+              <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50 text-slate-800 text-xs">
+                {onOpenNumericalsDrawer && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMenu(false);
+                      onOpenNumericalsDrawer();
+                    }}
+                    className="w-full px-4 py-2 text-left hover:bg-indigo-50 text-indigo-700 flex items-center gap-2 font-medium cursor-pointer"
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>Chapter Exercises</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMenu(false);
+                    onClearChat();
+                  }}
+                  className="w-full px-4 py-2 text-left hover:bg-rose-50 text-rose-600 flex items-center gap-2 font-medium cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Clear Conversation</span>
+                </button>
+                <div className="border-t border-slate-100 my-1" />
+                <div className="px-4 py-1.5 text-[10px] text-slate-400 font-mono">
+                  Socratic Guide v2.0
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
