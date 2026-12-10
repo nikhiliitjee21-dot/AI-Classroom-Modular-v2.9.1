@@ -65,20 +65,18 @@ export async function analyzeYoutubeLecture(urlOrId: string): Promise<YoutubeLec
     chapters: [{ title: "Start of Lecture", startSec: 0, timestampLabel: "0:00", summary: meta.title }],
   };
 
-  if (!meta.hasCaptions || !meta.transcriptText) {
-    return fallback;
-  }
-
-  const sampledTranscript = meta.segments
-    .filter((_, idx) => idx % 2 === 0 || meta.segments.length < 120)
-    .slice(0, 180)
-    .map((s) => `[${formatTimestampLabel(s.startSec)} | ${Math.floor(s.startSec)}s] ${s.text}`)
-    .join("\n");
+  const sampledTranscript = meta.hasCaptions
+    ? meta.segments
+        .filter((_, idx) => idx % 2 === 0 || meta.segments.length < 120)
+        .slice(0, 180)
+        .map((s) => `[${formatTimestampLabel(s.startSec)} | ${Math.floor(s.startSec)}s] ${s.text}`)
+        .join("\n")
+    : "";
 
   const prompt = `You are Cherry Ma'am, an expert Indian school teacher.
-Analyze this YouTube lecture and return ONLY valid JSON (no markdown fences) with this exact shape:
+Watch and listen to this YouTube lecture carefully and return ONLY valid JSON (no markdown fences) with this exact shape:
 {
-  "summary": "2-3 sentence clear summary in simple Hinglish/English",
+  "summary": "2-3 sentence clear summary in simple Hinglish/English of what is actually taught in this video",
   "keyTakeaways": ["point 1", "point 2", "point 3", "point 4"],
   "chapters": [
     { "title": "Short Chapter Title", "startSec": 0, "summary": "1-line what is taught here" }
@@ -87,13 +85,21 @@ Analyze this YouTube lecture and return ONLY valid JSON (no markdown fences) wit
 
 Video Title: ${meta.title}
 Channel: ${meta.authorName || "Unknown"}
-Timestamped Transcript:
-${sampledTranscript}`;
+${sampledTranscript ? `Timestamped Transcript:\n${sampledTranscript}` : ""}`;
 
   try {
+    const youtubeUrl = `https://www.youtube.com/watch?v=${meta.videoId}`;
     const response = await generateContentWithRetry({
       model: "gemini-2.5-flash",
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      contents: [
+        {
+          role: "user",
+          parts: [
+            { fileData: { fileUri: youtubeUrl } },
+            { text: prompt },
+          ],
+        },
+      ],
     });
     const text = response?.text || "";
     const parsed = parseJsonSafe<{
@@ -153,7 +159,11 @@ Student's Doubt at ${timestampLabel}: "${question}"
 
 Explain the exact concept clearly in simple Hinglish/English, step-by-step, so the student's doubt is 100% cleared. Keep it concise and encouraging.`;
 
-  const parts: any[] = [{ text: prompt }];
+  const youtubeUrl = `https://www.youtube.com/watch?v=${meta.videoId}`;
+  const parts: any[] = [
+    { fileData: { fileUri: youtubeUrl } },
+    { text: prompt },
+  ];
   if (screenshotBase64) {
     const cleanBase64 = screenshotBase64.replace(/^data:image\/\w+;base64,/, "");
     parts.push({
@@ -222,9 +232,18 @@ Video Title: ${meta.title}
 Lecture Content:
 ${transcriptSnippet}`;
 
+  const youtubeUrl = `https://www.youtube.com/watch?v=${meta.videoId}`;
   const response = await generateContentWithRetry({
     model: "gemini-2.5-flash",
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { fileData: { fileUri: youtubeUrl } },
+          { text: prompt },
+        ],
+      },
+    ],
   });
 
   const parsed = parseJsonSafe<{ questions?: YoutubeQuizQuestion[] }>(response?.text || "", {});
@@ -250,9 +269,18 @@ Return ONLY valid JSON (no markdown fences) with this exact shape:
 Lecture Content:
 ${transcriptSnippet}`;
 
+  const youtubeUrl = `https://www.youtube.com/watch?v=${meta.videoId}`;
   const response = await generateContentWithRetry({
     model: "gemini-2.5-flash",
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { fileData: { fileUri: youtubeUrl } },
+          { text: prompt },
+        ],
+      },
+    ],
   });
 
   const parsed = parseJsonSafe<Partial<YoutubeCheatSheet>>(response?.text || "", {});

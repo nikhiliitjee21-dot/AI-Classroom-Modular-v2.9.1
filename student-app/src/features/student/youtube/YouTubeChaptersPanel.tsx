@@ -32,11 +32,15 @@ export const YouTubeChaptersPanel: React.FC<YouTubeChaptersPanelProps> = ({
               <p className="text-[11px] text-slate-500">By {analysis.authorName}</p>
             )}
           </div>
-          {!analysis.hasCaptions && (
-            <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-              No Captions
-            </span>
-          )}
+          <span
+            className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+              analysis.hasCaptions
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                : "bg-amber-50 text-amber-700 border-amber-200"
+            }`}
+          >
+            {analysis.hasCaptions ? "AI Video Sync" : "No Captions"}
+          </span>
         </div>
 
         <p className="text-xs text-slate-700 leading-relaxed">{analysis.summary}</p>

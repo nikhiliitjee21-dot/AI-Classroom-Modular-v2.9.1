@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Youtube, Sparkles, Link2, Loader2, PlayCircle, RotateCcw } from "lucide-react";
+import { Youtube, Sparkles, Link2, Loader2, PlayCircle, RotateCcw, PauseCircle, ListVideo, FileText } from "lucide-react";
 import { YouTubePlayerEmbed } from "./YouTubePlayerEmbed";
 import { YouTubeStudyToolsTabs } from "./YouTubeStudyToolsTabs";
 import { YouTubeDoubtDrawer } from "./YouTubeDoubtDrawer";
@@ -203,27 +203,39 @@ export const YouTubeLectureStudio: React.FC<YouTubeLectureStudioProps> = ({
             </div>
           )}
 
-          {/* Compact Feature Highlights */}
-          <div className="grid grid-cols-1 gap-2 pt-1">
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center gap-3">
-              <span className="text-base">⏸️</span>
-              <div>
-                <p className="text-xs font-bold text-slate-800">Pause &amp; Ask Cherry Ma&apos;am</p>
-                <p className="text-[11px] text-slate-500">Exact timestamp par instant doubt clear karein</p>
+          {/* Premium Feature Highlights */}
+          <div className="space-y-2 pt-1">
+            <div className="p-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#796AEF] shrink-0">
+                <PauseCircle className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-slate-900">Pause &amp; Ask Cherry</p>
+                <p className="text-[11px] text-slate-500 truncate">
+                  Chat, Voice, or Whiteboard doubts at any timestamp
+                </p>
               </div>
             </div>
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center gap-3">
-              <span className="text-base">📑</span>
-              <div>
-                <p className="text-xs font-bold text-slate-800">Smart Chapters &amp; Summary</p>
-                <p className="text-[11px] text-slate-500">1-click me kisi bhi topic par jump karein</p>
+            <div className="p-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#796AEF] shrink-0">
+                <ListVideo className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-slate-900">Smart Chapters &amp; Summary</p>
+                <p className="text-[11px] text-slate-500 truncate">
+                  Jump to any topic with 1-click timestamps
+                </p>
               </div>
             </div>
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center gap-3">
-              <span className="text-base">⚡</span>
-              <div>
-                <p className="text-xs font-bold text-slate-800">Instant Quiz &amp; Cheat Sheet</p>
-                <p className="text-[11px] text-slate-500">Lecture se turant MCQs aur revision notes banayein</p>
+            <div className="p-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#796AEF] shrink-0">
+                <FileText className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-slate-900">Quiz, Cheat Sheet &amp; PDF Notes</p>
+                <p className="text-[11px] text-slate-500 truncate">
+                  Instant MCQs &amp; downloadable revision notes
+                </p>
               </div>
             </div>
           </div>
