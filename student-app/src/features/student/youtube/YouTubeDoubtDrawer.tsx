@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Send, Loader2, X, Presentation, ImagePlus, MessageSquare, Mic, MicOff, Volume2, VolumeX } from "lucide-react";
+import { apiFetch } from "../../../utils/apiConfig";
 import { formatTimestamp } from "./YouTubePlayerEmbed";
 
 export interface SolvedYoutubeDoubt {
@@ -103,7 +104,7 @@ export const YouTubeDoubtDrawer: React.FC<YouTubeDoubtDrawerProps> = ({
       setVoiceTranscript(spoken);
       setIsSolving(true);
       try {
-        const res = await fetch("/api/youtube/doubt", {
+        const res = await apiFetch("/api/youtube/doubt", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

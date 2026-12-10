@@ -14,7 +14,8 @@ router.post("/api/youtube/analyze", async (req: Request, res: Response) => {
     if (!url || typeof url !== "string") {
       return res.status(400).json({ error: "YouTube URL or video ID is required." });
     }
-    const analysis = await analyzeYoutubeLecture(url);
+    const apiKey = (req.headers["x-gemini-api-key"] || req.headers["x-api-key"]) as string | undefined;
+    const analysis = await analyzeYoutubeLecture(url, apiKey);
     return res.json(analysis);
   } catch (error: any) {
     console.error("[YouTubeRoutes] /api/youtube/analyze error:", error);
@@ -31,11 +32,13 @@ router.post("/api/youtube/doubt", async (req: Request, res: Response) => {
     if (!question || typeof question !== "string") {
       return res.status(400).json({ error: "Doubt question is required." });
     }
+    const apiKey = (req.headers["x-gemini-api-key"] || req.headers["x-api-key"]) as string | undefined;
     const result = await solveYoutubeDoubt({
       urlOrId: url,
       timestampSec: Number(timestampSec) || 0,
       question,
       screenshotBase64: typeof screenshotBase64 === "string" ? screenshotBase64 : undefined,
+      apiKey,
     });
     return res.json(result);
   } catch (error: any) {
@@ -50,7 +53,8 @@ router.post("/api/youtube/quiz", async (req: Request, res: Response) => {
     if (!url || typeof url !== "string") {
       return res.status(400).json({ error: "YouTube URL or video ID is required." });
     }
-    const quiz = await generateYoutubeQuiz(url, Number(count) || 6);
+    const apiKey = (req.headers["x-gemini-api-key"] || req.headers["x-api-key"]) as string | undefined;
+    const quiz = await generateYoutubeQuiz(url, Number(count) || 6, apiKey);
     return res.json(quiz);
   } catch (error: any) {
     console.error("[YouTubeRoutes] /api/youtube/quiz error:", error);
@@ -64,7 +68,8 @@ router.post("/api/youtube/cheatsheet", async (req: Request, res: Response) => {
     if (!url || typeof url !== "string") {
       return res.status(400).json({ error: "YouTube URL or video ID is required." });
     }
-    const sheet = await generateYoutubeCheatSheet(url);
+    const apiKey = (req.headers["x-gemini-api-key"] || req.headers["x-api-key"]) as string | undefined;
+    const sheet = await generateYoutubeCheatSheet(url, apiKey);
     return res.json(sheet);
   } catch (error: any) {
     console.error("[YouTubeRoutes] /api/youtube/cheatsheet error:", error);

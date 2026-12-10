@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { BookOpen, HelpCircle, Zap, Loader2, CheckCircle2, XCircle, AlertTriangle, Download } from "lucide-react";
+import { apiFetch } from "../../../utils/apiConfig";
 import type { YoutubeLectureAnalysis } from "./YouTubeLectureStudio";
 import { YouTubeChaptersPanel } from "./YouTubeChaptersPanel";
 
@@ -15,6 +16,8 @@ interface YoutubeCheatSheet {
   formulasAndDefinitions: string[];
   quickRevisionPoints: string[];
   commonMistakesToAvoid: string[];
+  diagramSvg?: string;
+  diagramCaption?: string;
 }
 
 interface YouTubeStudyToolsTabsProps {
@@ -22,6 +25,14 @@ interface YouTubeStudyToolsTabsProps {
   currentTimeSec: number;
   onSeek: (sec: number) => void;
   addToast?: (msg: string, type: "success" | "error" | "info") => void;
+}
+
+function sanitizeSvg(raw: string): string {
+  return raw
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
+    .replace(/\son\w+="[^"]*"/gi, "")
+    .replace(/\son\w+='[^']*'/gi, "")
+    .replace(/<svg\b/i, '<svg style="max-width:100%;height:auto;"');
 }
 
 export const YouTubeStudyToolsTabs: React.FC<YouTubeStudyToolsTabsProps> = ({
@@ -43,7 +54,7 @@ export const YouTubeStudyToolsTabs: React.FC<YouTubeStudyToolsTabsProps> = ({
     if (quizQuestions) return;
     setIsLoadingQuiz(true);
     try {
-      const res = await fetch("/api/youtube/quiz", {
+      const res = await apiFetch("/api/youtube/quiz", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: analysis.videoId, count: 6 }),
@@ -63,7 +74,7 @@ export const YouTubeStudyToolsTabs: React.FC<YouTubeStudyToolsTabsProps> = ({
     if (cheatSheet) return;
     setIsLoadingSheet(true);
     try {
-      const res = await fetch("/api/youtube/cheatsheet", {
+      const res = await apiFetch("/api/youtube/cheatsheet", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: analysis.videoId }),
@@ -94,24 +105,52 @@ export const YouTubeStudyToolsTabs: React.FC<YouTubeStudyToolsTabsProps> = ({
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>${escapeHtml(cheatSheet.title)} - Full Notes</title>
+  <title>${escapeHtml(cheatSheet.title)} - Handwritten Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; padding: 28px; line-height: 1.55; max-width: 780px; margin: 0 auto; }
-    h1 { font-size: 20px; color: #4f46e5; margin-bottom: 6px; }
-    .sub { font-size: 12px; color: #64748b; margin-bottom: 18px; }
-    .box { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 18px; margin-bottom: 14px; }
-    h2 { font-size: 14px; margin: 0 0 8px; color: #1e293b; }
-    ul { margin: 0; padding-left: 18px; font-size: 13px; }
-    li { margin-bottom: 5px; }
+    @page { size: A4; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Kalam', 'Comic Sans MS', cursive, sans-serif;
+      color: #1e3a8a;
+      margin: 0 auto;
+      max-width: 760px;
+      padding: 24px 28px 28px 54px;
+      line-height: 1.65;
+      background-color: #fffef9;
+      background-image:
+        linear-gradient(90deg, transparent 42px, #fca5a5 42px, #fca5a5 44px, transparent 44px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, #dbeafe 28px);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .header { border-bottom: 2px dashed #796AEF; padding-bottom: 10px; margin-bottom: 16px; }
+    h1 { font-size: 22px; color: #5b21b6; margin: 0 0 4px; }
+    .sub { font-size: 12px; color: #64748b; }
+    .section { border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; page-break-inside: avoid; }
+    .sec-summary { background: rgba(254, 249, 195, 0.72); border: 1.5px solid #fde047; color: #1e293b; }
+    .sec-diagram { background: #ffffff; border: 1.5px solid #c7d2fe; text-align: center; }
+    .sec-formulas { background: rgba(236, 253, 245, 0.85); border: 1.5px solid #6ee7b7; color: #065f46; }
+    .sec-revision { background: rgba(239, 246, 255, 0.85); border: 1.5px solid #93c5fd; color: #1e3a8a; }
+    .sec-mistakes { background: rgba(255, 241, 242, 0.85); border: 1.5px solid #fda4af; color: #9f1239; }
+    h2 { font-size: 15px; margin: 0 0 6px; display: flex; align-items: center; gap: 6px; }
+    ul { margin: 0; padding-left: 20px; font-size: 14px; }
+    li { margin-bottom: 4px; }
+    svg { max-width: 100%; height: auto; display: block; margin: 6px auto 0; }
   </style>
 </head>
 <body>
-  <h1>${escapeHtml(cheatSheet.title)}</h1>
-  <div class="sub">YouTube Lecture AI • Full Revision Notes</div>
-  ${analysis.summary ? `<div class="box"><h2>Lecture Summary</h2><p style="font-size:13px;margin:0;">${escapeHtml(analysis.summary)}</p></div>` : ""}
-  ${cheatSheet.formulasAndDefinitions.length ? `<div class="box"><h2>Formulas &amp; Key Definitions</h2><ul>${renderList(cheatSheet.formulasAndDefinitions)}</ul></div>` : ""}
-  ${cheatSheet.quickRevisionPoints.length ? `<div class="box"><h2>Quick Revision Points</h2><ul>${renderList(cheatSheet.quickRevisionPoints)}</ul></div>` : ""}
-  ${cheatSheet.commonMistakesToAvoid.length ? `<div class="box"><h2>Common Mistakes to Avoid</h2><ul>${renderList(cheatSheet.commonMistakesToAvoid)}</ul></div>` : ""}
+  <div class="header">
+    <h1>${escapeHtml(cheatSheet.title)}</h1>
+    <div class="sub">Cherry AI • Colorful Handwritten Revision Notes</div>
+  </div>
+  ${analysis.summary ? `<div class="section sec-summary"><h2>📌 Lecture Summary</h2><p style="font-size:14px;margin:0;">${escapeHtml(analysis.summary)}</p></div>` : ""}
+  ${cheatSheet.diagramSvg ? `<div class="section sec-diagram"><h2>🎨 ${escapeHtml(cheatSheet.diagramCaption || "Concept Diagram")}</h2>${sanitizeSvg(cheatSheet.diagramSvg)}</div>` : ""}
+  ${cheatSheet.formulasAndDefinitions.length ? `<div class="section sec-formulas"><h2>📐 Formulas &amp; Key Definitions</h2><ul>${renderList(cheatSheet.formulasAndDefinitions)}</ul></div>` : ""}
+  ${cheatSheet.quickRevisionPoints.length ? `<div class="section sec-revision"><h2>⚡ Quick Revision Points</h2><ul>${renderList(cheatSheet.quickRevisionPoints)}</ul></div>` : ""}
+  ${cheatSheet.commonMistakesToAvoid.length ? `<div class="section sec-mistakes"><h2>⚠️ Common Mistakes to Avoid</h2><ul>${renderList(cheatSheet.commonMistakesToAvoid)}</ul></div>` : ""}
 </body>
 </html>`;
 
@@ -129,11 +168,20 @@ export const YouTubeStudyToolsTabs: React.FC<YouTubeStudyToolsTabsProps> = ({
       doc.open();
       doc.write(html);
       doc.close();
-      setTimeout(() => {
+      const triggerPrint = () => {
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
         setTimeout(() => iframe.remove(), 1500);
-      }, 250);
+      };
+      const fontsReady = (doc as any).fonts?.ready;
+      if (fontsReady && typeof fontsReady.then === "function") {
+        Promise.race([
+          fontsReady,
+          new Promise((resolve) => setTimeout(resolve, 1500)),
+        ]).then(() => setTimeout(triggerPrint, 120));
+      } else {
+        setTimeout(triggerPrint, 400);
+      }
     }
   };
 
@@ -243,7 +291,16 @@ export const YouTubeStudyToolsTabs: React.FC<YouTubeStudyToolsTabsProps> = ({
               })}
             </>
           ) : (
-            <p className="text-xs text-slate-500 p-4">No quiz questions available for this lecture.</p>
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+              <p className="text-xs text-slate-500">No quiz questions available yet.</p>
+              <button
+                type="button"
+                onClick={loadQuiz}
+                className="px-3 py-1.5 rounded-xl bg-[#796AEF] text-white text-xs font-bold cursor-pointer shrink-0"
+              >
+                Retry
+              </button>
+            </div>
           )}
         </div>
       )}
@@ -263,8 +320,19 @@ export const YouTubeStudyToolsTabs: React.FC<YouTubeStudyToolsTabsProps> = ({
                 className="w-full py-2.5 px-4 rounded-xl bg-[#796AEF] hover:bg-[#6757E8] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs cursor-pointer transition-all active:scale-95"
               >
                 <Download className="w-4 h-4" />
-                <span>Download Full Notes (PDF)</span>
+                <span>Download Handwritten Notes (PDF)</span>
               </button>
+              {cheatSheet.diagramSvg && (
+                <div className="p-3.5 rounded-2xl bg-white border border-indigo-100 space-y-2">
+                  <p className="text-xs font-bold text-[#796AEF]">
+                    {cheatSheet.diagramCaption || "Concept Diagram"}
+                  </p>
+                  <div
+                    className="w-full overflow-x-auto"
+                    dangerouslySetInnerHTML={{ __html: sanitizeSvg(cheatSheet.diagramSvg) }}
+                  />
+                </div>
+              )}
               {cheatSheet.formulasAndDefinitions.length > 0 && (
                 <div className="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-2">
                   <p className="text-xs font-bold text-[#796AEF]">Formulas &amp; Key Definitions</p>
@@ -300,7 +368,16 @@ export const YouTubeStudyToolsTabs: React.FC<YouTubeStudyToolsTabsProps> = ({
               )}
             </div>
           ) : (
-            <p className="text-xs text-slate-500 p-4">No cheat sheet generated yet.</p>
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+              <p className="text-xs text-slate-500">No cheat sheet generated yet.</p>
+              <button
+                type="button"
+                onClick={loadCheatSheet}
+                className="px-3 py-1.5 rounded-xl bg-[#796AEF] text-white text-xs font-bold cursor-pointer shrink-0"
+              >
+                Retry
+              </button>
+            </div>
           )}
         </div>
       )}

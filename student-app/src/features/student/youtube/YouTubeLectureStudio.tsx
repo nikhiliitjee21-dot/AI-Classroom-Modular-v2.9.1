@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Youtube, Sparkles, Link2, Loader2, PlayCircle, RotateCcw, PauseCircle, ListVideo, FileText } from "lucide-react";
+import { apiFetch } from "../../../utils/apiConfig";
 import { YouTubePlayerEmbed } from "./YouTubePlayerEmbed";
 import { YouTubeStudyToolsTabs } from "./YouTubeStudyToolsTabs";
 import { YouTubeDoubtDrawer } from "./YouTubeDoubtDrawer";
@@ -71,7 +72,7 @@ export const YouTubeLectureStudio: React.FC<YouTubeLectureStudioProps> = ({
 
     setIsAnalyzing(true);
     try {
-      const res = await fetch("/api/youtube/analyze", {
+      const res = await apiFetch("/api/youtube/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: urlInput.trim() }),

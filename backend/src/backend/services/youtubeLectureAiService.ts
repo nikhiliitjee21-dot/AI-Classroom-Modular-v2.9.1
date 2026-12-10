@@ -46,7 +46,7 @@ function parseJsonSafe<T>(raw: string, fallback: T): T {
   }
 }
 
-export async function analyzeYoutubeLecture(urlOrId: string): Promise<YoutubeLectureAnalysis> {
+export async function analyzeYoutubeLecture(urlOrId: string, apiKey?: string): Promise<YoutubeLectureAnalysis> {
   const meta: YoutubeLectureMetadata = await getYoutubeLectureData(urlOrId);
 
   const fallback: YoutubeLectureAnalysis = {
@@ -89,18 +89,24 @@ ${sampledTranscript ? `Timestamped Transcript:\n${sampledTranscript}` : ""}`;
 
   try {
     const youtubeUrl = `https://www.youtube.com/watch?v=${meta.videoId}`;
-    const response = await generateContentWithRetry({
-      model: "gemini-2.5-flash",
-      contents: [
-        {
-          role: "user",
-          parts: [
-            { fileData: { fileUri: youtubeUrl } },
-            { text: prompt },
-          ],
-        },
-      ],
-    });
+    const response = await generateContentWithRetry(
+      {
+        model: "gemini-2.5-flash",
+        contents: [
+          {
+            role: "user",
+            parts: [
+              { fileData: { fileUri: youtubeUrl } },
+              { text: prompt },
+            ],
+          },
+        ],
+      },
+      5,
+      1500,
+      apiKey,
+      90000
+    );
     const text = response?.text || "";
     const parsed = parseJsonSafe<{
       summary?: string;
@@ -145,8 +151,9 @@ export async function solveYoutubeDoubt(params: {
   timestampSec: number;
   question: string;
   screenshotBase64?: string;
+  apiKey?: string;
 }): Promise<YoutubeDoubtResponse> {
-  const { urlOrId, timestampSec, question, screenshotBase64 } = params;
+  const { urlOrId, timestampSec, question, screenshotBase64, apiKey } = params;
   const timestampLabel = formatTimestampLabel(timestampSec);
   const meta = await getYoutubeLectureData(urlOrId);
   const windowText = meta.hasCaptions ? getTranscriptWindow(meta.segments, timestampSec, 60) : "";
@@ -174,10 +181,16 @@ Explain the exact concept clearly in simple Hinglish/English, step-by-step, so t
     });
   }
 
-  const response = await generateContentWithRetry({
-    model: "gemini-2.5-flash",
-    contents: [{ role: "user", parts }],
-  });
+  const response = await generateContentWithRetry(
+    {
+      model: "gemini-2.5-flash",
+      contents: [{ role: "user", parts }],
+    },
+    5,
+    1500,
+    apiKey,
+    90000
+  );
 
   const answer =
     response?.text?.trim() ||
@@ -203,11 +216,14 @@ export interface YoutubeCheatSheet {
   formulasAndDefinitions: string[];
   quickRevisionPoints: string[];
   commonMistakesToAvoid: string[];
+  diagramSvg?: string;
+  diagramCaption?: string;
 }
 
 export async function generateYoutubeQuiz(
   urlOrId: string,
-  count = 6
+  count = 6,
+  apiKey?: string
 ): Promise<{ videoId: string; title: string; questions: YoutubeQuizQuestion[] }> {
   const meta = await getYoutubeLectureData(urlOrId);
   const safeCount = Math.min(10, Math.max(3, count));
@@ -233,55 +249,69 @@ Lecture Content:
 ${transcriptSnippet}`;
 
   const youtubeUrl = `https://www.youtube.com/watch?v=${meta.videoId}`;
-  const response = await generateContentWithRetry({
-    model: "gemini-2.5-flash",
-    contents: [
-      {
-        role: "user",
-        parts: [
-          { fileData: { fileUri: youtubeUrl } },
-          { text: prompt },
-        ],
-      },
-    ],
-  });
+  const response = await generateContentWithRetry(
+    {
+      model: "gemini-2.5-flash",
+      contents: [
+        {
+          role: "user",
+          parts: [
+            { fileData: { fileUri: youtubeUrl } },
+            { text: prompt },
+          ],
+        },
+      ],
+    },
+    5,
+    1500,
+    apiKey,
+    90000
+  );
 
   const parsed = parseJsonSafe<{ questions?: YoutubeQuizQuestion[] }>(response?.text || "", {});
   const questions = Array.isArray(parsed.questions) ? parsed.questions : [];
   return { videoId: meta.videoId, title: meta.title, questions };
 }
 
-export async function generateYoutubeCheatSheet(urlOrId: string): Promise<YoutubeCheatSheet> {
+export async function generateYoutubeCheatSheet(urlOrId: string, apiKey?: string): Promise<YoutubeCheatSheet> {
   const meta = await getYoutubeLectureData(urlOrId);
   const transcriptSnippet = meta.transcriptText
     ? meta.transcriptText.slice(0, 8000)
     : `Lecture Title: ${meta.title}`;
 
-  const prompt = `You are Cherry Ma'am. Create a crisp, exam-ready Cheat Sheet from this YouTube lecture.
+  const prompt = `You are Cherry Ma'am. Create a crisp, exam-ready Cheat Sheet from this YouTube lecture, including 1 clean, colorful educational SVG diagram/flowchart.
 Return ONLY valid JSON (no markdown fences) with this exact shape:
 {
   "title": "${meta.title}",
   "formulasAndDefinitions": ["Formula or definition 1", "Formula or definition 2"],
   "quickRevisionPoints": ["Key point 1", "Key point 2", "Key point 3"],
-  "commonMistakesToAvoid": ["Mistake 1", "Mistake 2"]
+  "commonMistakesToAvoid": ["Mistake 1", "Mistake 2"],
+  "diagramCaption": "Short 1-line title for the diagram",
+  "diagramSvg": "<svg viewBox='0 0 520 220' xmlns='http://www.w3.org/2000/svg'>...clean colorful boxes, arrows, labels...</svg>"
 }
 
 Lecture Content:
 ${transcriptSnippet}`;
 
   const youtubeUrl = `https://www.youtube.com/watch?v=${meta.videoId}`;
-  const response = await generateContentWithRetry({
-    model: "gemini-2.5-flash",
-    contents: [
-      {
-        role: "user",
-        parts: [
-          { fileData: { fileUri: youtubeUrl } },
-          { text: prompt },
-        ],
-      },
-    ],
-  });
+  const response = await generateContentWithRetry(
+    {
+      model: "gemini-2.5-flash",
+      contents: [
+        {
+          role: "user",
+          parts: [
+            { fileData: { fileUri: youtubeUrl } },
+            { text: prompt },
+          ],
+        },
+      ],
+    },
+    5,
+    1500,
+    apiKey,
+    90000
+  );
 
   const parsed = parseJsonSafe<Partial<YoutubeCheatSheet>>(response?.text || "", {});
   return {
@@ -289,5 +319,7 @@ ${transcriptSnippet}`;
     formulasAndDefinitions: Array.isArray(parsed.formulasAndDefinitions) ? parsed.formulasAndDefinitions : [],
     quickRevisionPoints: Array.isArray(parsed.quickRevisionPoints) ? parsed.quickRevisionPoints : [],
     commonMistakesToAvoid: Array.isArray(parsed.commonMistakesToAvoid) ? parsed.commonMistakesToAvoid : [],
+    diagramSvg: typeof parsed.diagramSvg === "string" && parsed.diagramSvg.includes("<svg") ? parsed.diagramSvg : undefined,
+    diagramCaption: typeof parsed.diagramCaption === "string" ? parsed.diagramCaption : undefined,
   };
 }
