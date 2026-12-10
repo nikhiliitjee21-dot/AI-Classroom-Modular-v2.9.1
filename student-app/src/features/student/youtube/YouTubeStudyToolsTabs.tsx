@@ -11,8 +11,17 @@ interface YoutubeQuizQuestion {
   explanation: string;
 }
 
+interface YoutubeClassNoteSection {
+  topicTitle: string;
+  points: string[];
+  formulas?: string[];
+  example?: string;
+  diagramSvg?: string;
+}
+
 interface YoutubeCheatSheet {
   title: string;
+  detailedClassNotes?: YoutubeClassNoteSection[];
   formulasAndDefinitions: string[];
   quickRevisionPoints: string[];
   commonMistakesToAvoid: string[];
@@ -27,12 +36,66 @@ interface YouTubeStudyToolsTabsProps {
   addToast?: (msg: string, type: "success" | "error" | "info") => void;
 }
 
+function formatMathText(raw: string): string {
+  if (!raw) return "";
+  let s = raw.replace(/\$\$/g, "").replace(/\$/g, "");
+  s = s
+    .replace(/\\left/g, "")
+    .replace(/\\right/g, "")
+    .replace(/\\text\{([^}]*)\}/g, "$1")
+    .replace(/\\mathrm\{([^}]*)\}/g, "$1")
+    .replace(/\\vec\{([^}]*)\}/g, "$1")
+    .replace(/\\hat\{([^}]*)\}/g, "$1")
+    .replace(/\\bar\{([^}]*)\}/g, "$1")
+    .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "($1)/($2)")
+    .replace(/\\sqrt\{([^}]*)\}/g, "√($1)")
+    .replace(/\\implies/g, "=>")
+    .replace(/\\Rightarrow/g, "=>")
+    .replace(/\\to/g, "->")
+    .replace(/\\rightarrow/g, "->")
+    .replace(/\\leftarrow/g, "<-")
+    .replace(/\\sin\b/g, "sin")
+    .replace(/\\cos\b/g, "cos")
+    .replace(/\\tan\b/g, "tan")
+    .replace(/\\cot\b/g, "cot")
+    .replace(/\\sec\b/g, "sec")
+    .replace(/\\csc\b/g, "csc")
+    .replace(/\\log\b/g, "log")
+    .replace(/\\ln\b/g, "ln")
+    .replace(/\\cdot/g, "·")
+    .replace(/\\times/g, "×")
+    .replace(/\\sum/g, "∑")
+    .replace(/\\theta/g, "θ")
+    .replace(/\\alpha/g, "α")
+    .replace(/\\beta/g, "β")
+    .replace(/\\gamma/g, "γ")
+    .replace(/\\pi/g, "π")
+    .replace(/\\mu/g, "μ")
+    .replace(/\\Delta/g, "Δ")
+    .replace(/\\circ/g, "°")
+    .replace(/\\in/g, "∈")
+    .replace(/\\leq/g, "≤")
+    .replace(/\\geq/g, "≥")
+    .replace(/\\neq/g, "≠")
+    .replace(/\\approx/g, "≈")
+    .replace(/\\quad/g, " ")
+    .replace(/\\,/g, " ")
+    .replace(/_\{([^}]*)\}/g, "$1")
+    .replace(/\^\{([^}]*)\}/g, "^$1")
+    .replace(/\\[a-zA-Z]+/g, "")
+    .replace(/[{}]/g, "");
+  return s.replace(/\s+/g, " ").trim();
+}
+
 function sanitizeSvg(raw: string): string {
   return raw
     .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
     .replace(/\son\w+="[^"]*"/gi, "")
     .replace(/\son\w+='[^']*'/gi, "")
-    .replace(/<svg\b/i, '<svg style="max-width:100%;height:auto;"');
+    .replace(/<text([^>]*)>([\s\S]*?)<\/text>/gi, (_m, attrs, inner) => {
+      return `<text${attrs}>${formatMathText(inner)}</text>`;
+    })
+    .replace(/<svg\b/i, '<svg preserveAspectRatio="xMidYMid meet" style="max-width:100%;height:auto;display:block;margin:0 auto;"');
 }
 
 export const YouTubeStudyToolsTabs: React.FC<YouTubeStudyToolsTabsProps> = ({
@@ -99,7 +162,46 @@ export const YouTubeStudyToolsTabs: React.FC<YouTubeStudyToolsTabsProps> = ({
       s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
     const renderList = (items: string[]) =>
-      items.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+      items.map((item) => `<li>${escapeHtml(formatMathText(item))}</li>`).join("");
+
+    const renderClassNotes = (sections: YoutubeClassNoteSection[] = []) =>
+      sections
+        .map((sec) => {
+          const hasRightCol = Boolean(
+            (sec.diagramSvg && sec.diagramSvg.includes("<svg")) || sec.example
+          );
+          return `
+          <div class="section sec-classnote">
+            <div class="topic-pill">${escapeHtml(formatMathText(sec.topicTitle))}</div>
+            <div class="${hasRightCol ? "topic-grid" : ""}">
+              <div>
+                ${sec.points?.length ? `<ul>${renderList(sec.points)}</ul>` : ""}
+                ${
+                  sec.formulas?.length
+                    ? `<div class="formula-box"><div>Formulas:</div><ul>${renderList(sec.formulas)}</ul></div>`
+                    : ""
+                }
+              </div>
+              ${
+                hasRightCol
+                  ? `<div class="topic-right">
+                      ${
+                        sec.diagramSvg && sec.diagramSvg.includes("<svg")
+                          ? `<div class="mini-diagram">${sanitizeSvg(sec.diagramSvg)}</div>`
+                          : ""
+                      }
+                      ${
+                        sec.example
+                          ? `<div class="note-example"><strong>Example:</strong> ${escapeHtml(formatMathText(sec.example))}</div>`
+                          : ""
+                      }
+                    </div>`
+                  : ""
+              }
+            </div>
+          </div>`;
+        })
+        .join("");
 
     const html = `<!doctype html>
 <html>
@@ -129,12 +231,40 @@ export const YouTubeStudyToolsTabs: React.FC<YouTubeStudyToolsTabsProps> = ({
     .header { border-bottom: 2px dashed #796AEF; padding-bottom: 10px; margin-bottom: 16px; }
     h1 { font-size: 22px; color: #5b21b6; margin: 0 0 4px; }
     .sub { font-size: 12px; color: #64748b; }
+    .topic-pill {
+      display: inline-block;
+      border: 2px solid #15803d;
+      background: #f0fdf4;
+      color: #14532d;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .formula-box {
+      margin: 8px 0;
+      padding: 8px 12px;
+      border: 1.5px dashed #7c3aed;
+      border-radius: 10px;
+      background: rgba(250, 245, 255, 0.85);
+      color: #4c1d95;
+      font-size: 14px;
+      font-weight: 700;
+    }
     .section { border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; page-break-inside: avoid; }
     .sec-summary { background: rgba(254, 249, 195, 0.72); border: 1.5px solid #fde047; color: #1e293b; }
     .sec-diagram { background: #ffffff; border: 1.5px solid #c7d2fe; text-align: center; }
     .sec-formulas { background: rgba(236, 253, 245, 0.85); border: 1.5px solid #6ee7b7; color: #065f46; }
     .sec-revision { background: rgba(239, 246, 255, 0.85); border: 1.5px solid #93c5fd; color: #1e3a8a; }
     .sec-mistakes { background: rgba(255, 241, 242, 0.85); border: 1.5px solid #fda4af; color: #9f1239; }
+    .sec-classnote { background: rgba(255, 255, 255, 0.92); border: 1.5px solid #cbd5e1; color: #1e3a8a; }
+    .topic-grid { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 12px; align-items: start; }
+    .topic-right { display: flex; flex-direction: column; gap: 8px; }
+    .mini-diagram { background: #ffffff; border: 1.5px dashed #93c5fd; border-radius: 10px; padding: 6px; text-align: center; }
+    .note-formula { margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: rgba(236, 253, 245, 0.9); border-left: 3px solid #10b981; color: #065f46; font-size: 13.5px; }
+    .note-example { margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: rgba(254, 249, 195, 0.65); border-left: 3px solid #f59e0b; color: #78350f; font-size: 13.5px; }
     h2 { font-size: 15px; margin: 0 0 6px; display: flex; align-items: center; gap: 6px; }
     ul { margin: 0; padding-left: 20px; font-size: 14px; }
     li { margin-bottom: 4px; }
@@ -147,6 +277,7 @@ export const YouTubeStudyToolsTabs: React.FC<YouTubeStudyToolsTabsProps> = ({
     <div class="sub">Cherry AI • Colorful Handwritten Revision Notes</div>
   </div>
   ${analysis.summary ? `<div class="section sec-summary"><h2>📌 Lecture Summary</h2><p style="font-size:14px;margin:0;">${escapeHtml(analysis.summary)}</p></div>` : ""}
+  ${cheatSheet.detailedClassNotes?.length ? renderClassNotes(cheatSheet.detailedClassNotes) : ""}
   ${cheatSheet.diagramSvg ? `<div class="section sec-diagram"><h2>🎨 ${escapeHtml(cheatSheet.diagramCaption || "Concept Diagram")}</h2>${sanitizeSvg(cheatSheet.diagramSvg)}</div>` : ""}
   ${cheatSheet.formulasAndDefinitions.length ? `<div class="section sec-formulas"><h2>📐 Formulas &amp; Key Definitions</h2><ul>${renderList(cheatSheet.formulasAndDefinitions)}</ul></div>` : ""}
   ${cheatSheet.quickRevisionPoints.length ? `<div class="section sec-revision"><h2>⚡ Quick Revision Points</h2><ul>${renderList(cheatSheet.quickRevisionPoints)}</ul></div>` : ""}
@@ -313,55 +444,75 @@ export const YouTubeStudyToolsTabs: React.FC<YouTubeStudyToolsTabsProps> = ({
               <span>Building your exam-ready Cheat Sheet...</span>
             </div>
           ) : cheatSheet ? (
-            <div className="space-y-3">
-              <button
-                type="button"
-                onClick={handleDownloadNotesPdf}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#796AEF] hover:bg-[#6757E8] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs cursor-pointer transition-all active:scale-95"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download Handwritten Notes (PDF)</span>
-              </button>
+            <div className="space-y-3.5">
+              {/* Phase 1: Sleek PDF Action Card + Topic Count */}
+              <div className="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-100 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-[#796AEF] uppercase tracking-wider">
+                    Handwritten Class Notes
+                  </span>
+                  {cheatSheet.detailedClassNotes && cheatSheet.detailedClassNotes.length > 0 && (
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#796AEF] border border-indigo-100">
+                      {cheatSheet.detailedClassNotes.length} Topics
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDownloadNotesPdf}
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#796AEF] hover:bg-[#6757E8] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs cursor-pointer transition-all active:scale-95"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Download Handwritten Notes (PDF)</span>
+                </button>
+              </div>
+
               {cheatSheet.diagramSvg && (
-                <div className="p-3.5 rounded-2xl bg-white border border-indigo-100 space-y-2">
-                  <p className="text-xs font-bold text-[#796AEF]">
+                <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#796AEF]">
                     {cheatSheet.diagramCaption || "Concept Diagram"}
                   </p>
                   <div
-                    className="w-full overflow-x-auto"
+                    className="w-full overflow-x-auto rounded-xl bg-slate-50/70 p-2 border border-slate-100"
                     dangerouslySetInnerHTML={{ __html: sanitizeSvg(cheatSheet.diagramSvg) }}
                   />
                 </div>
               )}
               {cheatSheet.formulasAndDefinitions.length > 0 && (
-                <div className="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-2">
-                  <p className="text-xs font-bold text-[#796AEF]">Formulas &amp; Key Definitions</p>
-                  <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-4">
+                <div className="p-4 rounded-2xl bg-indigo-50/40 border border-indigo-100 space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#796AEF] flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>Formulas &amp; Key Definitions</span>
+                  </p>
+                  <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-4 leading-relaxed">
                     {cheatSheet.formulasAndDefinitions.map((item, i) => (
-                      <li key={i}>{item}</li>
+                      <li key={i}>{formatMathText(item)}</li>
                     ))}
                   </ul>
                 </div>
               )}
               {cheatSheet.quickRevisionPoints.length > 0 && (
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                  <p className="text-xs font-bold text-slate-900">Quick Revision Points</p>
-                  <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-4">
+                <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                    <Zap className="w-3.5 h-3.5 text-[#796AEF]" />
+                    <span>Quick Revision Points</span>
+                  </p>
+                  <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-4 leading-relaxed">
                     {cheatSheet.quickRevisionPoints.map((item, i) => (
-                      <li key={i}>{item}</li>
+                      <li key={i}>{formatMathText(item)}</li>
                     ))}
                   </ul>
                 </div>
               )}
               {cheatSheet.commonMistakesToAvoid.length > 0 && (
-                <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-2">
-                  <p className="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+                <div className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/80 space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5" />
                     <span>Common Mistakes to Avoid</span>
                   </p>
-                  <ul className="space-y-1.5 text-xs text-amber-900 list-disc pl-4">
+                  <ul className="space-y-1.5 text-xs text-amber-950 list-disc pl-4 leading-relaxed">
                     {cheatSheet.commonMistakesToAvoid.map((item, i) => (
-                      <li key={i}>{item}</li>
+                      <li key={i}>{formatMathText(item)}</li>
                     ))}
                   </ul>
                 </div>

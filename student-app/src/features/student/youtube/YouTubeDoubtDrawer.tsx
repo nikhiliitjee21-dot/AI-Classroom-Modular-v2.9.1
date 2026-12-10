@@ -350,68 +350,31 @@ export const YouTubeDoubtDrawer: React.FC<YouTubeDoubtDrawerProps> = ({
 
       {doubtMode === "voice" && (
         <div className="p-4 rounded-xl bg-white border border-slate-200/80 space-y-3 text-center">
-          <div className="flex flex-col items-center gap-2">
-            <button
-              type="button"
-              onClick={handleVoiceAsk}
-              disabled={isListening || isSolving}
-              className={`w-14 h-14 rounded-full flex items-center justify-center text-white shadow-sm cursor-pointer transition-all active:scale-95 ${
-                isListening
-                  ? "bg-rose-500 animate-pulse"
-                  : "bg-[#796AEF] hover:bg-[#6757E8]"
-              } disabled:opacity-60`}
-              aria-label="Speak your doubt"
-            >
-              {isListening ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
-            </button>
-            <p className="text-xs font-bold text-slate-800">
-              {isListening
-                ? "Listening... speak your doubt"
-                : isSolving
-                ? "Cherry Ma'am is thinking..."
-                : `Tap Mic & Ask at ${formatTimestamp(timestampSec)}`}
+          <div className="w-12 h-12 mx-auto rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#796AEF]">
+            <Mic className="w-6 h-6" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-xs font-bold text-slate-900">
+              Two-Way Socratic Voice (Gemini Live)
+            </p>
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Talk naturally with Cherry Ma&apos;am in real-time about your doubt at{" "}
+              <span className="font-bold text-[#796AEF]">{formatTimestamp(timestampSec)}</span>.
             </p>
           </div>
-
-          {voiceTranscript && (
-            <div className="text-left p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700">
-              <span className="font-bold text-[#796AEF] mr-1">You:</span>
-              {voiceTranscript}
-            </div>
-          )}
-
-          {voiceReply && (
-            <div className="text-left p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[#796AEF] flex items-center gap-1">
-                  <Volume2 className="w-3.5 h-3.5" />
-                  <span>Cherry Ma&apos;am</span>
-                </span>
-                {isSpeaking ? (
-                  <button
-                    type="button"
-                    onClick={stopSpeaking}
-                    className="text-[11px] font-bold text-rose-600 flex items-center gap-1 cursor-pointer"
-                  >
-                    <VolumeX className="w-3.5 h-3.5" />
-                    <span>Stop</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => speakText(voiceReply)}
-                    className="text-[11px] font-bold text-[#796AEF] flex items-center gap-1 cursor-pointer"
-                  >
-                    <Volume2 className="w-3.5 h-3.5" />
-                    <span>Replay</span>
-                  </button>
-                )}
-              </div>
-              <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed">
-                {voiceReply}
-              </p>
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              const frameNote = screenshotBase64 ? " [Student attached a video frame screenshot]" : "";
+              onExplainOnWhiteboard?.(
+                `[SOCRATIC TWO-WAY VOICE DOUBT] YouTube Lecture (${videoId}) paused at ${formatTimestamp(timestampSec)}. Have a warm, natural two-way Socratic voice conversation about what has been taught from 0:00 up to ${formatTimestamp(timestampSec)}. If the student asks about a topic taught AFTER ${formatTimestamp(timestampSec)}, warmly tell them to watch the video up to that point first and then pause there to ask you.${frameNote}`
+              );
+            }}
+            className="w-full py-2.5 px-4 rounded-xl bg-[#796AEF] hover:bg-[#6757E8] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs cursor-pointer transition-all active:scale-95"
+          >
+            <Mic className="w-4 h-4" />
+            <span>Start Live Voice with Cherry at {formatTimestamp(timestampSec)}</span>
+          </button>
         </div>
       )}
 
@@ -453,7 +416,7 @@ export const YouTubeDoubtDrawer: React.FC<YouTubeDoubtDrawerProps> = ({
               const topic = whiteboardDoubt.trim() || "Explain this concept visually step-by-step";
               const frameNote = screenshotBase64 ? " [Student attached a video frame screenshot]" : "";
               onExplainOnWhiteboard?.(
-                `YouTube Lecture (${videoId}) at ${formatTimestamp(timestampSec)}: ${topic}${frameNote}`
+                `YouTube Lecture (${videoId}) paused at ${formatTimestamp(timestampSec)}: ${topic}. Explain clearly based on content up to ${formatTimestamp(timestampSec)}; if the topic appears later in the video, gently guide the student to watch up to that point first.${frameNote}`
               );
             }}
             className="w-full py-2.5 px-4 rounded-xl bg-[#796AEF] hover:bg-[#6757E8] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs cursor-pointer transition-all active:scale-95"

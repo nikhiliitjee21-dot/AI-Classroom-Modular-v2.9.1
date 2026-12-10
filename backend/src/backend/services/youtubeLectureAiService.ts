@@ -74,14 +74,16 @@ export async function analyzeYoutubeLecture(urlOrId: string, apiKey?: string): P
     : "";
 
   const prompt = `You are Cherry Ma'am, an expert Indian school teacher.
-Watch and listen to this YouTube lecture carefully and return ONLY valid JSON (no markdown fences) with this exact shape:
+Watch and listen to the ENTIRE YouTube lecture from 0:00 to the very end. Do NOT skip any topic, sub-topic, derivation, or numerical example.
+Return ONLY valid JSON (no markdown fences) with this exact shape:
 {
-  "summary": "2-3 sentence clear summary in simple Hinglish/English of what is actually taught in this video",
-  "keyTakeaways": ["point 1", "point 2", "point 3", "point 4"],
+  "summary": "3-4 sentence clear, complete summary in simple Hinglish/English covering everything taught from start to finish",
+  "keyTakeaways": ["point 1", "point 2", "point 3", "point 4", "point 5", "point 6"],
   "chapters": [
     { "title": "Short Chapter Title", "startSec": 0, "summary": "1-line what is taught here" }
   ]
 }
+IMPORTANT: Include EVERY distinct topic/section taught in the video in "chapters" in exact chronological order (with accurate startSec in seconds) so nothing is skipped.
 
 Video Title: ${meta.title}
 Channel: ${meta.authorName || "Unknown"}
@@ -160,11 +162,15 @@ export async function solveYoutubeDoubt(params: {
 
   const prompt = `You are Cherry Ma'am, a warm, crystal-clear Indian teacher helping a student who paused a YouTube lecture at ${timestampLabel}.
 Video Title: ${meta.title}
-${windowText ? `Transcript around ${timestampLabel} (+/- 60s):\n${windowText}` : "Note: Captions were unavailable for this video; rely on the student's question and any attached frame."}
+${windowText ? `Transcript around ${timestampLabel} (+/- 60s):\n${windowText}` : ""}
 
-Student's Doubt at ${timestampLabel}: "${question}"
+PEDAGOGICAL BOUNDARY RULE (VERY IMPORTANT):
+1. You have access to the full video, and you know the student has watched from 0:00 up to ${timestampLabel}.
+2. If the student's doubt is about anything taught from 0:00 up to ${timestampLabel}, explain it crystal-clearly in simple Hinglish/English, step-by-step.
+3. If the student asks about a topic/concept that is taught AFTER ${timestampLabel} (later in the video), warmly instruct them:
+   "Yeh topic is video me aage (${timestampLabel} ke baad) discuss kiya gaya hai. Pehle aap ek baar video ko wahan tak khud dekh kar samajhne ka prayas karein — aur agar wahan pahunch kar bhi koi doubt rahe, to usi point par pause karke mujhse poochhna, main use ekdam crystal-clear kar dungi!"
 
-Explain the exact concept clearly in simple Hinglish/English, step-by-step, so the student's doubt is 100% cleared. Keep it concise and encouraging.`;
+Student's Doubt at ${timestampLabel}: "${question}"`;
 
   const youtubeUrl = `https://www.youtube.com/watch?v=${meta.videoId}`;
   const parts: any[] = [
@@ -211,8 +217,17 @@ export interface YoutubeQuizQuestion {
   explanation: string;
 }
 
+export interface YoutubeClassNoteSection {
+  topicTitle: string;
+  points: string[];
+  formulas?: string[];
+  example?: string;
+  diagramSvg?: string;
+}
+
 export interface YoutubeCheatSheet {
   title: string;
+  detailedClassNotes?: YoutubeClassNoteSection[];
   formulasAndDefinitions: string[];
   quickRevisionPoints: string[];
   commonMistakesToAvoid: string[];
@@ -276,13 +291,28 @@ ${transcriptSnippet}`;
 export async function generateYoutubeCheatSheet(urlOrId: string, apiKey?: string): Promise<YoutubeCheatSheet> {
   const meta = await getYoutubeLectureData(urlOrId);
   const transcriptSnippet = meta.transcriptText
-    ? meta.transcriptText.slice(0, 8000)
+    ? meta.transcriptText.slice(0, 24000)
     : `Lecture Title: ${meta.title}`;
 
-  const prompt = `You are Cherry Ma'am. Create a crisp, exam-ready Cheat Sheet from this YouTube lecture, including 1 clean, colorful educational SVG diagram/flowchart.
+  const prompt = `You are a diligent top-scoring student writing COMPLETE, EXHAUSTIVE, SERIAL-WISE CLASS NOTES directly from this YouTube lecture.
+STRICT RULES:
+1. Watch and listen to the ENTIRE video from 0:00 to the very end. Cover 100% of every topic, sub-topic, definition, law, derivation, formula, special case, and numerical/solved example taught in the video.
+2. Do NOT skip, merge, or summarize away any topic. Create a separate entry in "detailedClassNotes" for every distinct topic/sub-topic taught, in exact chronological order.
+3. Write ONLY what is taught in the video (do NOT invent extra outside syllabus topics). Only add minimal connecting words so sentences are clear and meaningful.
+4. Also include 1 clean, colorful educational SVG diagram/flowchart of a core concept from the lecture.
+
 Return ONLY valid JSON (no markdown fences) with this exact shape:
 {
   "title": "${meta.title}",
+  "detailedClassNotes": [
+    {
+      "topicTitle": "1. Exact Topic Name as taught",
+      "points": ["Detailed board-style explanation point 1", "Point 2", "Point 3"],
+      "formulas": ["Formula 1 (if any)"],
+      "example": "Solved example from the lecture (if any)",
+      "diagramSvg": "<svg viewBox='0 0 260 130' xmlns='http://www.w3.org/2000/svg'>...compact colorful diagram for this topic if visual...</svg>"
+    }
+  ],
   "formulasAndDefinitions": ["Formula or definition 1", "Formula or definition 2"],
   "quickRevisionPoints": ["Key point 1", "Key point 2", "Key point 3"],
   "commonMistakesToAvoid": ["Mistake 1", "Mistake 2"],
@@ -316,6 +346,7 @@ ${transcriptSnippet}`;
   const parsed = parseJsonSafe<Partial<YoutubeCheatSheet>>(response?.text || "", {});
   return {
     title: parsed.title || meta.title,
+    detailedClassNotes: Array.isArray(parsed.detailedClassNotes) ? parsed.detailedClassNotes : [],
     formulasAndDefinitions: Array.isArray(parsed.formulasAndDefinitions) ? parsed.formulasAndDefinitions : [],
     quickRevisionPoints: Array.isArray(parsed.quickRevisionPoints) ? parsed.quickRevisionPoints : [],
     commonMistakesToAvoid: Array.isArray(parsed.commonMistakesToAvoid) ? parsed.commonMistakesToAvoid : [],
