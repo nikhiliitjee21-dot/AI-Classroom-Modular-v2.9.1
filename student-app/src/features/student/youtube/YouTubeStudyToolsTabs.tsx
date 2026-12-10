@@ -253,7 +253,8 @@ export const YouTubeStudyToolsTabs: React.FC<YouTubeStudyToolsTabsProps> = ({
       font-size: 14px;
       font-weight: 700;
     }
-    .section { border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; page-break-inside: avoid; }
+    .section { border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
+    .formula-box, .mini-diagram, .note-example, .sec-diagram { page-break-inside: avoid; }
     .sec-summary { background: rgba(254, 249, 195, 0.72); border: 1.5px solid #fde047; color: #1e293b; }
     .sec-diagram { background: #ffffff; border: 1.5px solid #c7d2fe; text-align: center; }
     .sec-formulas { background: rgba(236, 253, 245, 0.85); border: 1.5px solid #6ee7b7; color: #065f46; }
@@ -266,8 +267,8 @@ export const YouTubeStudyToolsTabs: React.FC<YouTubeStudyToolsTabsProps> = ({
     .note-formula { margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: rgba(236, 253, 245, 0.9); border-left: 3px solid #10b981; color: #065f46; font-size: 13.5px; }
     .note-example { margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: rgba(254, 249, 195, 0.65); border-left: 3px solid #f59e0b; color: #78350f; font-size: 13.5px; }
     h2 { font-size: 15px; margin: 0 0 6px; display: flex; align-items: center; gap: 6px; }
-    ul { margin: 0; padding-left: 20px; font-size: 14px; }
-    li { margin-bottom: 4px; }
+    ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
+    li { margin-bottom: 3px; }
     svg { max-width: 100%; height: auto; display: block; margin: 6px auto 0; }
   </style>
 </head>
