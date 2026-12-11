@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { Send, Loader2, X, Presentation, ImagePlus, MessageSquare, Mic, MicOff, Volume2, VolumeX } from "lucide-react";
+import { Send, Loader2, X, Presentation, ImagePlus, MessageSquare, Mic, MicOff, PhoneOff } from "lucide-react";
 import { apiFetch } from "../../../utils/apiConfig";
 import { formatTimestamp } from "./YouTubePlayerEmbed";
+import { useYoutubeLiveVoice } from "./useYoutubeLiveVoice";
 
 export interface SolvedYoutubeDoubt {
   id: string;
@@ -45,6 +46,7 @@ export const YouTubeDoubtDrawer: React.FC<YouTubeDoubtDrawerProps> = ({
   const [voiceTranscript, setVoiceTranscript] = useState("");
   const [voiceReply, setVoiceReply] = useState("");
   const [whiteboardDoubt, setWhiteboardDoubt] = useState("");
+  const liveVoice = useYoutubeLiveVoice(addToast);
 
   if (!isOpen) return null;
 
@@ -350,66 +352,80 @@ export const YouTubeDoubtDrawer: React.FC<YouTubeDoubtDrawerProps> = ({
 
       {doubtMode === "voice" && (
         <div className="p-4 rounded-xl bg-white border border-slate-200/80 space-y-3 text-center">
-          <div className="flex flex-col items-center gap-2">
-            <button
-              type="button"
-              onClick={handleVoiceAsk}
-              disabled={isListening || isSolving}
-              className={`w-14 h-14 rounded-full flex items-center justify-center text-white shadow-sm cursor-pointer transition-all active:scale-95 ${
-                isListening
-                  ? "bg-rose-500 animate-pulse"
-                  : "bg-[#796AEF] hover:bg-[#6757E8]"
-              } disabled:opacity-60`}
-              aria-label="Speak your doubt"
-            >
-              {isListening ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
-            </button>
-            <p className="text-xs font-bold text-slate-800">
-              {isListening
-                ? "Listening... speak your doubt"
-                : isSolving
-                ? "Cherry Ma'am is thinking..."
-                : `Tap Mic & Ask at ${formatTimestamp(timestampSec)}`}
-            </p>
-          </div>
-
-          {voiceTranscript && (
-            <div className="text-left p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700">
-              <span className="font-bold text-[#796AEF] mr-1">You:</span>
-              {voiceTranscript}
-            </div>
-          )}
-
-          {voiceReply && (
-            <div className="text-left p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[#796AEF] flex items-center gap-1">
-                  <Volume2 className="w-3.5 h-3.5" />
-                  <span>Cherry Ma&apos;am</span>
-                </span>
-                {isSpeaking ? (
-                  <button
-                    type="button"
-                    onClick={stopSpeaking}
-                    className="text-[11px] font-bold text-rose-600 flex items-center gap-1 cursor-pointer"
-                  >
-                    <VolumeX className="w-3.5 h-3.5" />
-                    <span>Stop</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => speakText(voiceReply)}
-                    className="text-[11px] font-bold text-[#796AEF] flex items-center gap-1 cursor-pointer"
-                  >
-                    <Volume2 className="w-3.5 h-3.5" />
-                    <span>Replay</span>
-                  </button>
-                )}
+          {liveVoice.status === "idle" || liveVoice.status === "error" ? (
+            <>
+              <div className="w-12 h-12 mx-auto rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#796AEF]">
+                <Mic className="w-6 h-6" />
               </div>
-              <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed">
-                {voiceReply}
-              </p>
+              <div className="space-y-1">
+                <p className="text-xs font-bold text-slate-900">
+                  Two-Way Socratic Voice (Gemini Live)
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  Talk naturally with Cherry Ma&apos;am right here at{" "}
+                  <span className="font-bold text-[#796AEF]">{formatTimestamp(timestampSec)}</span>.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  liveVoice.start({
+                    videoId,
+                    timestampLabel: formatTimestamp(timestampSec),
+                    screenshotBase64,
+                  })
+                }
+                className="w-full py-2.5 px-4 rounded-xl bg-[#796AEF] hover:bg-[#6757E8] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs cursor-pointer transition-all active:scale-95"
+              >
+                <Mic className="w-4 h-4" />
+                <span>Start Live Voice at {formatTimestamp(timestampSec)}</span>
+              </button>
+            </>
+          ) : (
+            <div className="space-y-3">
+              <div className="flex items-center justify-center gap-2">
+                <span
+                  className={`w-2.5 h-2.5 rounded-full ${
+                    liveVoice.status === "speaking"
+                      ? "bg-emerald-500 animate-ping"
+                      : liveVoice.status === "listening"
+                      ? "bg-[#796AEF] animate-pulse"
+                      : "bg-amber-500 animate-pulse"
+                  }`}
+                />
+                <span className="text-xs font-bold text-slate-800">
+                  {liveVoice.status === "connecting"
+                    ? "Connecting to Cherry Ma'am..."
+                    : liveVoice.status === "speaking"
+                    ? "Cherry Ma'am is speaking..."
+                    : liveVoice.isMuted
+                    ? "Mic Muted"
+                    : "Cherry is listening — speak naturally"}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={liveVoice.toggleMute}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border cursor-pointer ${
+                    liveVoice.isMuted
+                      ? "bg-amber-50 border-amber-200 text-amber-800"
+                      : "bg-slate-50 border-slate-200 text-slate-700"
+                  }`}
+                >
+                  {liveVoice.isMuted ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+                  <span>{liveVoice.isMuted ? "Unmute" : "Mute"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={liveVoice.stop}
+                  className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <PhoneOff className="w-3.5 h-3.5" />
+                  <span>End Voice</span>
+                </button>
+              </div>
             </div>
           )}
         </div>

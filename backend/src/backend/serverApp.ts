@@ -11,6 +11,7 @@ import podcastRoutes from "./routes/podcastRoutes";
 import visualRoutes from "./routes/visualRoutes";
 import magicStudioRoutes from "./routes/magicStudioRoutes";
 import youtubeRoutes from "./routes/youtubeRoutes";
+import { attachYoutubeLiveSocket } from "./websocket/youtubeLiveSocket";
 import healthRoutes from "./routes/healthRoutes";
 import referralRoutes from "./routes/referralRoutes";
 import { registerWebSocketUpgrade, registerWebSocketHandlers } from "./routes/wsRoutes";
@@ -83,10 +84,12 @@ const wss = new WebSocketServer({ noServer: true });
 const wssConcierge = new WebSocketServer({ noServer: true });
 const wssKiaraLive = new WebSocketServer({ noServer: true });
 const wssGuideLive = new WebSocketServer({ noServer: true });
+const wssYoutubeLive = new WebSocketServer({ noServer: true });
+attachYoutubeLiveSocket(wssYoutubeLive);
 
 // Attach Upgrade Handler and Connection Listeners
-registerWebSocketUpgrade(server, { wss, wssConcierge, wssKiaraLive, wssGuideLive });
-registerWebSocketHandlers({ wss, wssConcierge, wssKiaraLive, wssGuideLive });
+registerWebSocketUpgrade(server, { wss, wssConcierge, wssKiaraLive, wssGuideLive, wssYoutubeLive });
+registerWebSocketHandlers({ wss, wssConcierge, wssKiaraLive, wssGuideLive, wssYoutubeLive });
 
 // Mount Vite or static production asset delivery
 mountViteOrStatic(app, server, PORT).catch((err) => {

@@ -10,6 +10,7 @@ export interface WebSocketServers {
   wssConcierge: WebSocketServer;
   wssKiaraLive: WebSocketServer;
   wssGuideLive: WebSocketServer;
+  wssYoutubeLive: WebSocketServer;
 }
 
 /**
@@ -27,6 +28,7 @@ export function registerWebSocketUpgrade(server: http.Server, servers: WebSocket
     "/api/concierge": servers.wssConcierge,
     "/api/kiara-live": servers.wssKiaraLive,
     "/api/guide-live": servers.wssGuideLive,
+    "/api/youtube-live": servers.wssYoutubeLive,
   };
 
   server.on("upgrade", (request, socket, head) => {
