@@ -28,7 +28,7 @@ interface YouTubeLectureStudioProps {
   grade?: string;
   subject?: string;
   addToast?: (msg: string, type: "success" | "error" | "info") => void;
-  onExplainOnWhiteboard?: (whiteboardPrompt: string) => void;
+  onExplainOnWhiteboard?: (whiteboardPrompt: string, screenshotBase64?: string | null) => void;
   onClose?: () => void;
 }
 
@@ -256,6 +256,9 @@ export const YouTubeLectureStudio: React.FC<YouTubeLectureStudioProps> = ({
           />
           <YouTubeDoubtDrawer
             videoId={analysis.videoId}
+            videoTitle={analysis.title}
+            authorName={analysis.authorName}
+            videoSummary={analysis.summary}
             timestampSec={lockedDoubtSec}
             isOpen={isDoubtOpen}
             onClose={() => setIsDoubtOpen(false)}

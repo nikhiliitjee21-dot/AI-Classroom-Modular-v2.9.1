@@ -15,10 +15,13 @@ export interface SolvedYoutubeDoubt {
 
 interface YouTubeDoubtDrawerProps {
   videoId: string;
+  videoTitle?: string;
+  authorName?: string;
+  videoSummary?: string;
   timestampSec: number;
   isOpen: boolean;
   onClose: () => void;
-  onExplainOnWhiteboard?: (whiteboardPrompt: string) => void;
+  onExplainOnWhiteboard?: (whiteboardPrompt: string, screenshotBase64?: string | null) => void;
   addToast?: (msg: string, type: "success" | "error" | "info") => void;
 }
 
@@ -30,6 +33,9 @@ const QUICK_CHIPS = [
 
 export const YouTubeDoubtDrawer: React.FC<YouTubeDoubtDrawerProps> = ({
   videoId,
+  videoTitle,
+  authorName,
+  videoSummary,
   timestampSec,
   isOpen,
   onClose,
@@ -467,9 +473,13 @@ export const YouTubeDoubtDrawer: React.FC<YouTubeDoubtDrawerProps> = ({
             type="button"
             onClick={() => {
               const topic = whiteboardDoubt.trim() || "Explain this concept visually step-by-step";
+              const titleLabel = videoTitle ? `"${videoTitle}"` : `(${videoId})`;
+              const teacherLabel = authorName ? ` by ${authorName}` : "";
+              const summaryNote = videoSummary ? ` Lecture context: ${videoSummary.slice(0, 220)}` : "";
               const frameNote = screenshotBase64 ? " [Student attached a video frame screenshot]" : "";
               onExplainOnWhiteboard?.(
-                `YouTube Lecture (${videoId}) paused at ${formatTimestamp(timestampSec)}: ${topic}. Explain clearly based on content up to ${formatTimestamp(timestampSec)}; if the topic appears later in the video, gently guide the student to watch up to that point first.${frameNote}`
+                `YouTube Lecture ${titleLabel}${teacherLabel} paused at ${formatTimestamp(timestampSec)}: ${topic}.${summaryNote} Explain clearly based on content up to ${formatTimestamp(timestampSec)}; if the topic appears later in the video, gently guide the student to watch up to that point first.${frameNote}`,
+                screenshotBase64
               );
             }}
             className="w-full py-2.5 px-4 rounded-xl bg-[#796AEF] hover:bg-[#6757E8] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs cursor-pointer transition-all active:scale-95"

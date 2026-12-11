@@ -232,7 +232,23 @@ export const SyllabusDeskView: React.FC<SyllabusDeskModernProps> = (props) => {
           grade={studentDetails?.grade || "Class 10"}
           subject={effectiveSubject}
           addToast={addToast}
-          onExplainOnWhiteboard={(whiteboardPrompt) => {
+          onExplainOnWhiteboard={(whiteboardPrompt, screenshotBase64) => {
+            setActiveDocument?.({
+              filename: "YouTube_Lecture_Doubt.md",
+              mimeType: "text/markdown",
+              mode: "explain",
+              detectedSubject: effectiveSubject,
+              markdown: whiteboardPrompt,
+            });
+            if (screenshotBase64) {
+              try {
+                sessionStorage.setItem("youtube_whiteboard_frame", screenshotBase64);
+              } catch {}
+            } else {
+              try {
+                sessionStorage.removeItem("youtube_whiteboard_frame");
+              } catch {}
+            }
             setCustomBoardContent?.(whiteboardPrompt);
             setUploadedButWaitingWakeup?.(true);
             setCurrentScreen?.("classroom");

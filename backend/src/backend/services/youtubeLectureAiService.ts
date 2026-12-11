@@ -40,7 +40,8 @@ function formatTimestampLabel(sec: number): string {
 function parseJsonSafe<T>(raw: string, fallback: T): T {
   try {
     const cleaned = raw.replace(/```json\s*/gi, "").replace(/```/g, "").trim();
-    return JSON.parse(cleaned) as T;
+    const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+    return JSON.parse(jsonMatch ? jsonMatch[0] : cleaned) as T;
   } catch {
     return fallback;
   }
@@ -143,7 +144,50 @@ ${sampledTranscript ? `Timestamped Transcript:\n${sampledTranscript}` : ""}`;
       chapters,
     };
   } catch (err) {
-    console.warn("[YouTubeAI] analyzeYoutubeLecture fallback:", err);
+    console.warn("[YouTubeAI] analyzeYoutubeLecture fileData fallback, retrying text-only:", err);
+    try {
+      const retryRes = await generateContentWithRetry(
+        {
+          model: "gemini-2.5-flash",
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+        },
+        3,
+        1000,
+        apiKey,
+        30000
+      );
+      const retryParsed = parseJsonSafe<{
+        summary?: string;
+        keyTakeaways?: string[];
+        chapters?: Array<{ title?: string; startSec?: number; summary?: string }>;
+      }>(retryRes?.text || "", {});
+      if (retryParsed.summary || (Array.isArray(retryParsed.chapters) && retryParsed.chapters.length > 0)) {
+        return {
+          videoId: meta.videoId,
+          title: meta.title,
+          authorName: meta.authorName,
+          thumbnailUrl: meta.thumbnailUrl,
+          hasCaptions: true,
+          summary: retryParsed.summary || fallback.summary,
+          keyTakeaways:
+            Array.isArray(retryParsed.keyTakeaways) && retryParsed.keyTakeaways.length > 0
+              ? retryParsed.keyTakeaways
+              : fallback.keyTakeaways,
+          chapters:
+            Array.isArray(retryParsed.chapters) && retryParsed.chapters.length > 0
+              ? retryParsed.chapters.map((ch) => {
+                  const startSec = Math.max(0, Number(ch.startSec) || 0);
+                  return {
+                    title: ch.title || "Topic",
+                    startSec,
+                    timestampLabel: formatTimestampLabel(startSec),
+                    summary: ch.summary || "",
+                  };
+                })
+              : fallback.chapters,
+        };
+      }
+    } catch {}
     return fallback;
   }
 }
